@@ -1,0 +1,8 @@
+Java extension: redhat.java 1.59.0
+Opened workspace root: ds
+Imported Eclipse project: OpenChord-Lab3-C
+Definition of ThreadEndpoint.java import CommunicationException resolved to:
+  src/de/uniba/wiai/lspi/chord/com/CommunicationException.java
+Published diagnostics: 27 files, 0 errors, 38 warnings
+IDE compiler outputs: 117 class files
+Interactive verification using IDE compiler outputs: see ide-console.log

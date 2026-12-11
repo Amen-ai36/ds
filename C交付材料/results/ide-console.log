@@ -1,0 +1,33 @@
+This program is free software; you can redistribute 
+it and/or modify it under the terms of the GNU General 
+Public License as published by the Free Software 
+Foundation; either version 2 of the License, or (at 
+your option) any later version.
+
+A copy of the license can be found in the license.txt 
+file supplied with this software or at: 
+http://www.gnu.org/copyleft/gpl.html
+
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - Configuring log4j with 'log4j.properties'.
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - log4j configured with 'log4j.properties'.
+Welcome to Open Chord test environment.
+(C) 2004-2008 Distributed and Mobile Systems Group
+University of Bamberg
+
+Type 'help' for a list of available commands
+Console ready. 
+oc > Creating new chord network.
+oc > Value 'distributed' with key 'book:7' inserted successfully from node 'ide'.
+oc > [C-LOOKUP] query=7afbeceb-54a4-4b0a-9ff3-ecc656a2c4d5 attempt=0 hop=0 event=begin key="[Key: book:7]" hash=A5FD504C20F750E216241DE8A9CB2F66DE8056CE origin=oclocal://ide/@C08AD7DA9E4ECCED574DE925D2F368B5805A23CF
+[C-LOOKUP] query=7afbeceb-54a4-4b0a-9ff3-ecc656a2c4d5 attempt=1 hop=0 event=visit current=oclocal://ide/@C08AD7DA9E4ECCED574DE925D2F368B5805A23CF target=A5FD504C20F750E216241DE8A9CB2F66DE8056CE
+[C-LOOKUP] query=7afbeceb-54a4-4b0a-9ff3-ecc656a2c4d5 attempt=1 hop=0 event=resolve owner=oclocal://ide/@C08AD7DA9E4ECCED574DE925D2F368B5805A23CF reason=NO_SUCCESSOR
+[C-LOOKUP] query=7afbeceb-54a4-4b0a-9ff3-ecc656a2c4d5 attempt=1 hop=0 event=read owner=oclocal://ide/@C08AD7DA9E4ECCED574DE925D2F368B5805A23CF
+[C-LOOKUP] query=7afbeceb-54a4-4b0a-9ff3-ecc656a2c4d5 attempt=1 hop=0 event=complete values=1
+Values associated with key 'book:7': 
+distributed 
+Values retrieved from node 'ide'
+oc > Value 'distributed' with key 'book:7' removed successfully from node 'ide'.
+oc > Node with name oclocal://ide/ left.
+oc > Exiting oc...
+Do you really want to shutdown? Bye, bye!
+Shutting down.

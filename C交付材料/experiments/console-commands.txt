@@ -1,0 +1,10 @@
+create -names n0
+create -names n1_n2_n3_n4 -bootstraps n0
+wait -millis 36000
+show
+insert -node n0 -key book:7 -value distributed
+retrieve -node n3 -key book:7
+remove -node n2 -key book:7 -value distributed
+retrieve -node n1 -key book:7
+shutdown -all
+exit

@@ -1,0 +1,9 @@
+Red Hat Java 1.59.0, inferred ds project
+Before applying the root referencedLibraries setting: 42 errors in Log4jLogger.java
+After applying it to the same open project: 0 errors, 1 warning
+The method toURL() from the type File is deprecated
+C交付材料/lib/log4j.jar contains org/apache/log4j/Level.class.
+
+User's open ds workspace log, 22:34:53–22:34:55:
+Log4jLogger.java diagnostics: 43 before, 1 after.
+VS Code added C交付材料/lib/log4j.jar to ds_e95a2e34 and revalidated the open file.

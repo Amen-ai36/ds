@@ -1,0 +1,31 @@
+[  0.000s] RUN case=network variant=c
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - Configuring log4j with 'log4j.properties'.
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - log4j configured with 'log4j.properties'.
+[  0.066s] READY ocsocket://127.0.0.1:62680/ id=2000000000000000000000000000000000000000
+[  0.068s] DONE stabilize
+[  0.095s] DONE stabilize
+[  0.121s] DONE stabilize
+[  0.123s] DONE stabilize
+[  0.413s] DONE stabilize
+[  0.465s] DONE stabilize
+[  0.517s] DONE stabilize
+[  0.572s] DONE stabilize
+[  0.906s] DONE stabilize
+[  0.987s] DONE stabilize
+[  1.066s] DONE stabilize
+[  1.145s] DONE stabilize
+[  1.477s] DONE stabilize
+[  1.582s] DONE stabilize
+[  1.687s] DONE stabilize
+[  1.794s] DONE stabilize
+[  1.895s] PASS network ring successor
+[  1.896s] DONE successor 1
+[C-LOOKUP] query=8067438b-93a1-48e4-bded-238146dba256 attempt=0 hop=0 event=begin key="[Key: book:7]" hash=A5FD504C20F750E216241DE8A9CB2F66DE8056CE origin=ocsocket://127.0.0.1:62680/@2000000000000000000000000000000000000000
+[C-LOOKUP] query=8067438b-93a1-48e4-bded-238146dba256 attempt=1 hop=0 event=visit current=ocsocket://127.0.0.1:62680/@2000000000000000000000000000000000000000 target=A5FD504C20F750E216241DE8A9CB2F66DE8056CE
+[C-LOOKUP] query=8067438b-93a1-48e4-bded-238146dba256 attempt=1 hop=0 event=forward next=ocsocket://127.0.0.1:62682/@A000000000000000000000000000000000000000 source=successor_list reason=CLOSEST_PRECEDING finger=ocsocket://127.0.0.1:62682/@A000000000000000000000000000000000000000 successors=ocsocket://127.0.0.1:62682/@A000000000000000000000000000000000000000 predecessor=-
+[C-LOOKUP] query=8067438b-93a1-48e4-bded-238146dba256 attempt=1 hop=0 event=read owner=ocsocket://127.0.0.1:62683/@E000000000000000000000000000000000000000
+[C-LOOKUP] query=8067438b-93a1-48e4-bded-238146dba256 attempt=1 hop=0 event=complete values=1
+[  2.083s] PASS cross-JVM lookup returned [distributed]
+[  2.083s] RESULT case=route status=PASS
+[  2.083s] DONE book
+[  3.613s] STOP fixture JVM

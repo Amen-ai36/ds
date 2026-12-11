@@ -1,0 +1,29 @@
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - Configuring log4j with 'log4j.properties'.
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - log4j configured with 'log4j.properties'.
+[  0.000s] RUN case=network variant=original
+java.lang.RuntimeException: java.rmi.StubNotFoundException: Stub class not found: de.uniba.wiai.lspi.chord.com.rmi.RMIEndpoint_Stub; nested exception is: 
+	java.lang.ClassNotFoundException: de.uniba.wiai.lspi.chord.com.rmi.RMIEndpoint_Stub
+	at de.uniba.wiai.lspi.chord.com.rmi.RMIEndpoint.openConnections(RMIEndpoint.java:100)
+	at de.uniba.wiai.lspi.chord.com.Endpoint.listen(Endpoint.java:259)
+	at de.uniba.wiai.lspi.chord.service.impl.NodeImpl.<init>(NodeImpl.java:135)
+	at de.uniba.wiai.lspi.chord.service.impl.ChordImpl.createHelp(ChordImpl.java:382)
+	at de.uniba.wiai.lspi.chord.service.impl.ChordImpl.create(ChordImpl.java:352)
+	at de.uniba.wiai.lspi.chord.service.impl.CExperiment.networkNode(CExperiment.java:141)
+	at de.uniba.wiai.lspi.chord.service.impl.CExperiment.main(CExperiment.java:354)
+Caused by: java.rmi.StubNotFoundException: Stub class not found: de.uniba.wiai.lspi.chord.com.rmi.RMIEndpoint_Stub; nested exception is: 
+	java.lang.ClassNotFoundException: de.uniba.wiai.lspi.chord.com.rmi.RMIEndpoint_Stub
+	at java.rmi/sun.rmi.server.Util.createStub(Util.java:297)
+	at java.rmi/sun.rmi.server.Util.createProxy(Util.java:142)
+	at java.rmi/sun.rmi.server.UnicastServerRef.exportObject(UnicastServerRef.java:224)
+	at java.rmi/java.rmi.server.UnicastRemoteObject.exportObject(UnicastRemoteObject.java:475)
+	at java.rmi/java.rmi.server.UnicastRemoteObject.exportObject(UnicastRemoteObject.java:341)
+	at de.uniba.wiai.lspi.chord.com.rmi.RMIEndpoint.openConnections(RMIEndpoint.java:96)
+	... 6 more
+Caused by: java.lang.ClassNotFoundException: de.uniba.wiai.lspi.chord.com.rmi.RMIEndpoint_Stub
+	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:641)
+	at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:525)
+	at java.base/java.lang.Class.forName0(Native Method)
+	at java.base/java.lang.Class.forName(Class.java:469)
+	at java.rmi/sun.rmi.server.Util.createStub(Util.java:292)
+	... 11 more

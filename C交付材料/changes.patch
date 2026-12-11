@@ -1,0 +1,633 @@
+diff --git a/src/de/uniba/wiai/lspi/chord/com/local/ThreadEndpoint.java b/src/de/uniba/wiai/lspi/chord/com/local/ThreadEndpoint.java
+--- a/src/de/uniba/wiai/lspi/chord/com/local/ThreadEndpoint.java
++++ b/src/de/uniba/wiai/lspi/chord/com/local/ThreadEndpoint.java
+@@ -37,6 +37,7 @@
+ import de.uniba.wiai.lspi.chord.com.CommunicationException;
+ import de.uniba.wiai.lspi.chord.com.Endpoint;
+ import de.uniba.wiai.lspi.chord.com.Entry;
++import de.uniba.wiai.lspi.chord.com.LookupTrace;
+ import de.uniba.wiai.lspi.chord.com.Node;
+ import de.uniba.wiai.lspi.chord.com.RefsAndEntries;
+ import de.uniba.wiai.lspi.chord.data.ID;
+@@ -142,11 +143,15 @@
+ 	 * @throws CommunicationException
+ 	 */
+ 	public Node findSuccessor(ID key) throws CommunicationException {
++		return findSuccessor(key, null);
++	}
++
++	Node findSuccessor(ID key, LookupTrace trace) throws CommunicationException {
+ 		this.checkIfCrashed();
+ 		this.waitFor(Endpoint.LISTENING);
+ 		/* delegate invocation to node. */
+ 		this.notifyInvocationListeners(InvocationListener.FIND_SUCCESSOR);
+-		Node n = this.node.findSuccessor(key);
++		Node n = this.node.findSuccessor(key, trace);
+ 		if (n == this.node) {
+ 			this.logger
+ 					.debug("Returned node is local node. Converting to 'remote' reference. ");
+diff --git a/src/de/uniba/wiai/lspi/chord/com/local/ThreadProxy.java b/src/de/uniba/wiai/lspi/chord/com/local/ThreadProxy.java
+--- a/src/de/uniba/wiai/lspi/chord/com/local/ThreadProxy.java
++++ b/src/de/uniba/wiai/lspi/chord/com/local/ThreadProxy.java
+@@ -29,6 +29,7 @@
+ 
+ import de.uniba.wiai.lspi.chord.com.CommunicationException;
+ import de.uniba.wiai.lspi.chord.com.Entry;
++import de.uniba.wiai.lspi.chord.com.LookupTrace;
+ import de.uniba.wiai.lspi.chord.com.Node;
+ import de.uniba.wiai.lspi.chord.com.Proxy;
+ import de.uniba.wiai.lspi.chord.com.RefsAndEntries;
+@@ -187,12 +188,17 @@
+ 	}
+ 
+ 	public Node findSuccessor(ID key) throws CommunicationException {
+-		this.checkValidity();
+-		// ThreadEndpoint endpoint = this.registry.lookup(this.nodeName);
+-		// if (endpoint == null) {
+-		// throw new CommunicationException();
+-		// }
+-		Node succ = this.endpoint.findSuccessor(key);
++		return findSuccessor(key, null);
++	}
++
++	@Override
++	public Node findSuccessor(ID key, LookupTrace trace) throws CommunicationException {
++		this.checkValidity();
++		// ThreadEndpoint endpoint = this.registry.lookup(this.nodeName);
++		// if (endpoint == null) {
++		// throw new CommunicationException();
++		// }
++		Node succ = this.endpoint.findSuccessor(key, trace);
+ 		try {
+ 			logger.debug("Creating clone of proxy " + succ);
+ 			ThreadProxy temp = (ThreadProxy) succ;
+diff --git a/src/de/uniba/wiai/lspi/chord/com/LookupTrace.java b/src/de/uniba/wiai/lspi/chord/com/LookupTrace.java
+new file mode 100644
+--- /dev/null
++++ b/src/de/uniba/wiai/lspi/chord/com/LookupTrace.java
+@@ -0,0 +1,84 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++package de.uniba.wiai.lspi.chord.com;
++
++import java.util.UUID;
++
++import de.uniba.wiai.lspi.chord.data.ID;
++
++/** Correlates the routing messages of one retrieve operation. */
++public final class LookupTrace {
++
++	private static final boolean ENABLED = Boolean.getBoolean("openchord.lookup.trace");
++
++	private final UUID queryId;
++	private final int attempt;
++	private final int hop;
++
++	private LookupTrace(UUID queryId, int attempt, int hop) {
++		this.queryId = queryId;
++		this.attempt = attempt;
++		this.hop = hop;
++	}
++
++	public static LookupTrace start() {
++		return ENABLED ? new LookupTrace(UUID.randomUUID(), 0, 0) : null;
++	}
++
++	public static LookupTrace received(UUID queryId, int attempt, int hop) {
++		return ENABLED && queryId != null && attempt > 0 && hop > 0
++				? new LookupTrace(queryId, attempt, hop) : null;
++	}
++
++	public LookupTrace atAttempt(int number) {
++		return new LookupTrace(this.queryId, number, 0);
++	}
++
++	public LookupTrace nextHop() {
++		return new LookupTrace(this.queryId, this.attempt, this.hop + 1);
++	}
++
++	public UUID getQueryId() {
++		return this.queryId;
++	}
++
++	public int getAttempt() {
++		return this.attempt;
++	}
++
++	public int getHop() {
++		return this.hop;
++	}
++
++	public void log(String event, String detail) {
++		// The interactive console redirects stdout to an internal buffer.
++		System.err.println("[C-LOOKUP] query=" + this.queryId
++				+ " attempt=" + this.attempt + " hop=" + this.hop
++				+ " event=" + event + " " + detail);
++	}
++
++	public static String hash(ID id) {
++		return id.toHexString().replace(" ", "");
++	}
++
++	public static String node(Node node) {
++		return node == null ? "-" : node.getNodeURL() + "@" + hash(node.getNodeID());
++	}
++
++	public static String describeKey(Object key) {
++		// Custom service keys may have no usable text representation.
++		String text;
++		try {
++			text = String.valueOf(key);
++		} catch (RuntimeException e) {
++			text = "<" + key.getClass().getName() + ">";
++		}
++		if (text == null) {
++			text = "<" + key.getClass().getName() + ">";
++		}
++		if (text.length() > 120) {
++			text = text.substring(0, 120) + "...";
++		}
++		return "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"")
++				.replaceAll("[\\p{Cntrl}\\u0085\\u2028\\u2029]", "?") + "\"";
++	}
++}
+diff --git a/src/de/uniba/wiai/lspi/chord/com/Node.java b/src/de/uniba/wiai/lspi/chord/com/Node.java
+--- a/src/de/uniba/wiai/lspi/chord/com/Node.java
++++ b/src/de/uniba/wiai/lspi/chord/com/Node.java
+@@ -117,6 +117,11 @@
+ 	 */
+ 	public abstract Node findSuccessor(ID key) throws CommunicationException;
+ 
++	/** Optional trace context for the built-in transports. */
++	public Node findSuccessor(ID key, LookupTrace trace) throws CommunicationException {
++		return findSuccessor(key);
++	}
++
+ 	/**
+ 	 * Requests this node's predecessor in result[0] and successor list in
+ 	 * result[1..length-1]. This method is invoked by another node which thinks
+diff --git a/src/de/uniba/wiai/lspi/chord/com/socket/RequestHandler.java b/src/de/uniba/wiai/lspi/chord/com/socket/RequestHandler.java
+--- a/src/de/uniba/wiai/lspi/chord/com/socket/RequestHandler.java
++++ b/src/de/uniba/wiai/lspi/chord/com/socket/RequestHandler.java
+@@ -45,11 +45,13 @@
+ import java.util.List;
+ import java.util.Set;
+ import java.util.Vector;
++import java.util.UUID;
+ 
+ import de.uniba.wiai.lspi.chord.com.CommunicationException;
+ import de.uniba.wiai.lspi.chord.com.Endpoint;
+ import de.uniba.wiai.lspi.chord.com.EndpointStateListener;
+ import de.uniba.wiai.lspi.chord.com.Entry;
++import de.uniba.wiai.lspi.chord.com.LookupTrace;
+ import de.uniba.wiai.lspi.chord.com.Node;
+ import de.uniba.wiai.lspi.chord.com.RefsAndEntries;
+ import de.uniba.wiai.lspi.chord.data.ID;
+@@ -304,7 +306,13 @@
+ 		}
+ 		switch (methodType) {
+ 		case MethodConstants.FIND_SUCCESSOR: {
+-			Node chordNode = this.node.findSuccessor((ID) parameters[0]);
++		LookupTrace trace = null;
++		if (parameters.length == 4 && parameters[1] instanceof UUID
++				&& parameters[2] instanceof Integer && parameters[3] instanceof Integer) {
++			trace = LookupTrace.received((UUID) parameters[1],
++					(Integer) parameters[2], (Integer) parameters[3]);
++		}
++		Node chordNode = this.node.findSuccessor((ID) parameters[0], trace);
+ 			result = new RemoteNodeInfo(chordNode.getNodeURL(), chordNode.getNodeID());
+ 			break;
+ 		}
+diff --git a/src/de/uniba/wiai/lspi/chord/com/socket/SocketProxy.java b/src/de/uniba/wiai/lspi/chord/com/socket/SocketProxy.java
+--- a/src/de/uniba/wiai/lspi/chord/com/socket/SocketProxy.java
++++ b/src/de/uniba/wiai/lspi/chord/com/socket/SocketProxy.java
+@@ -45,6 +45,7 @@
+ import de.uniba.wiai.lspi.chord.com.CommunicationException;
+ import de.uniba.wiai.lspi.chord.com.Endpoint;
+ import de.uniba.wiai.lspi.chord.com.Entry;
++import de.uniba.wiai.lspi.chord.com.LookupTrace;
+ import de.uniba.wiai.lspi.chord.com.Node;
+ import de.uniba.wiai.lspi.chord.com.Proxy;
+ import de.uniba.wiai.lspi.chord.com.RefsAndEntries;
+@@ -489,13 +490,19 @@
+ 	 * @throws CommunicationException
+ 	 */
+ 	public Node findSuccessor(ID key) throws CommunicationException {
++		return findSuccessor(key, null);
++	}
++
++	@Override
++	public Node findSuccessor(ID key, LookupTrace trace) throws CommunicationException {
+ 		this.makeSocketAvailable();
+ 
+ 		logger.debug("Trying to find successor for ID " + key);
+ 
+ 		/* prepare request for method findSuccessor */
+-		Request request = this.createRequest(MethodConstants.FIND_SUCCESSOR,
+-				new Serializable[] { key });
++		Serializable[] parameters = trace == null ? new Serializable[] { key }
++				: new Serializable[] { key, trace.getQueryId(), trace.getAttempt(), trace.getHop() };
++		Request request = this.createRequest(MethodConstants.FIND_SUCCESSOR, parameters);
+ 		/* send request */
+ 		try {
+ 			logger.debug("Trying to send request " + request);
+diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/CheckPredecessorTask.java b/src/de/uniba/wiai/lspi/chord/service/impl/CheckPredecessorTask.java
+--- a/src/de/uniba/wiai/lspi/chord/service/impl/CheckPredecessorTask.java
++++ b/src/de/uniba/wiai/lspi/chord/service/impl/CheckPredecessorTask.java
+@@ -28,9 +28,9 @@
+ package de.uniba.wiai.lspi.chord.service.impl;
+ 
+ import de.uniba.wiai.lspi.chord.com.CommunicationException;
++import de.uniba.wiai.lspi.chord.com.LookupTrace;
+ import de.uniba.wiai.lspi.chord.com.Node;
+ import de.uniba.wiai.lspi.util.logging.Logger;
+-import static de.uniba.wiai.lspi.util.logging.Logger.LogLevel.*;
+ 
+ /**
+  * Checks if the predecessor of the local node is still alive.
+@@ -49,7 +49,14 @@
+ 	/**
+ 	 * Reference on routing table.
+ 	 */
+-	private References references;
++	private final References references;
++
++	private static final int FAILURE_THRESHOLD = 3;
++	private static final boolean TRACE = Boolean.getBoolean("openchord.predecessor.trace");
++
++	// A scheduled instance probes one node and its executions do not overlap.
++	private long observedGeneration = -1;
++	private int consecutiveFailures;
+ 
+ 	/**
+ 	 * Creates a new instance, but without starting a thread running it.
+@@ -70,53 +77,62 @@
+ 	}
+ 
+ 	public void run() {
+-
+ 		try {
+-
+-			boolean debug = CheckPredecessorTask.logger.isEnabledFor(DEBUG);
+-			// start of method
+-			if (debug) {
+-				CheckPredecessorTask.logger
+-						.debug("Check predecessor method has been invoked.");
++			Node predecessor;
++			long generation;
++			synchronized (this.references) {
++				predecessor = this.references.getPredecessor();
++				generation = this.references.getPredecessorGeneration();
++			}
++			if (generation != this.observedGeneration) {
++				this.observedGeneration = generation;
++				this.consecutiveFailures = 0;
++			}
++			if (predecessor == null) {
++				logger.info("Nothing to check, as predecessor is null");
++				return;
+ 			}
+ 
+-			// check if local node has a valid predecessor reference
+-			Node predecessor = this.references.getPredecessor();
+-			if (predecessor == null) {
+-				// I have no predecessor
+-				CheckPredecessorTask.logger
+-						.info("Nothing to check, as predecessor is null");
+-				return;
+-			} else {
++			// Keep a slow ping outside the monitor used by routing and stabilization.
++			boolean reached = false;
++			try {
++				predecessor.ping();
++				reached = true;
++			} catch (CommunicationException e) {
++				logger.debug("Predecessor probe failed", e);
++			}
+ 
+-				// try to reach predecessor
+-				try {
+-					predecessor.ping();
+-					// My predecessor responded
+-					if (debug) {
+-						CheckPredecessorTask.logger
+-								.debug("Predecessor reached!");
++			String action;
++			int streak;
++			synchronized (this.references) {
++				if (generation != this.references.getPredecessorGeneration()) {
++					action = "discard_stale_probe";
++					streak = this.consecutiveFailures;
++				} else if (reached) {
++					streak = this.consecutiveFailures;
++					this.consecutiveFailures = 0;
++					action = "reset";
++				} else {
++					streak = ++this.consecutiveFailures;
++					if (streak >= FAILURE_THRESHOLD) {
++						this.references.removeReference(predecessor);
++						this.consecutiveFailures = 0;
++						action = "remove";
++					} else {
++						action = "keep";
+ 					}
+-				} catch (CommunicationException e) {
+-					if (debug) {
+-						CheckPredecessorTask.logger
+-								.debug(
+-										"Checking predecessor was NOT successful due "
+-												+ "to a communication failure! Removing "
+-												+ "predecessor reference.", e);
+-					}
+-					// My predecessor did not respond
+-					this.references.removeReference(predecessor);
+-					return;
+ 				}
++			}
+ 
+-				CheckPredecessorTask.logger
+-						.info("Invocation of check predecessor on node "
+-								+ predecessor.getNodeID() + " was successful");
++			if (TRACE) {
++				System.err.println("[C-PRED] observer=" + this.references.getLocalURL()
++						+ " predecessor=" + LookupTrace.node(predecessor)
++						+ " generation=" + generation + " ping=" + (reached ? "ok" : "failed")
++						+ " action=" + action + " streak=" + streak
++						+ " threshold=" + FAILURE_THRESHOLD);
+ 			}
+ 		} catch (Exception e) {
+-			CheckPredecessorTask.logger.warn(
+-					"Unexpected Exception caught in CheckpredecessorTask!", e);
++			logger.warn("Unexpected exception in CheckPredecessorTask", e);
+ 		}
+ 	}
+ }
+\ No newline at end of file
+diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/ChordImpl.java b/src/de/uniba/wiai/lspi/chord/service/impl/ChordImpl.java
+--- a/src/de/uniba/wiai/lspi/chord/service/impl/ChordImpl.java
++++ b/src/de/uniba/wiai/lspi/chord/service/impl/ChordImpl.java
+@@ -43,6 +43,7 @@
+ 
+ import de.uniba.wiai.lspi.chord.com.CommunicationException;
+ import de.uniba.wiai.lspi.chord.com.Entry;
++import de.uniba.wiai.lspi.chord.com.LookupTrace;
+ import de.uniba.wiai.lspi.chord.com.Node;
+ import de.uniba.wiai.lspi.chord.com.Proxy;
+ import de.uniba.wiai.lspi.chord.com.RefsAndEntries;
+@@ -747,14 +748,22 @@
+ 		if (debug) {
+ 			this.logger.debug("Retrieving entries with id " + id);
+ 		}
++		LookupTrace trace = LookupTrace.start();
++		if (trace != null) {
++			trace.log("begin", "key=" + LookupTrace.describeKey(key) + " hash="
++					+ LookupTrace.hash(id) + " origin=" + LookupTrace.node(this.localNode));
++		}
++		int attempt = 0;
+ 		Set<Entry> result = null;
+ 
+ 		boolean retrieved = false;
+ 		while (!retrieved) {
+ 			// find successor of id
+-			Node responsibleNode = null;
+-
+-			responsibleNode = findSuccessor(id);
++			LookupTrace route = trace == null ? null : trace.atAttempt(++attempt);
++			Node responsibleNode = findSuccessor(id, route);
++			if (route != null) {
++				route.log("read", "owner=" + LookupTrace.node(responsibleNode));
++			}
+ 
+ 			// invoke retrieveEntry method
+ 			try {
+@@ -763,6 +772,10 @@
+ 
+ 				retrieved = true;
+ 			} catch (CommunicationException e1) {
++				if (route != null) {
++					route.log("read_retry", "owner=" + LookupTrace.node(responsibleNode)
++							+ " reason=COMMUNICATION_FAILURE");
++				}
+ 				if (debug) {
+ 					this.logger
+ 							.debug(
+@@ -781,6 +794,9 @@
+ 			}
+ 		}
+ 
++		if (trace != null) {
++			trace.atAttempt(attempt).log("complete", "values=" + values.size());
++		}
+ 		this.logger.debug("Entries were retrieved!");
+ 
+ 		return values;
+@@ -859,6 +875,10 @@
+ 	 * @return Responsible node.
+ 	 */
+ 	final Node findSuccessor(ID key) {
++		return findSuccessor(key, null);
++	}
++
++	final Node findSuccessor(ID key, LookupTrace trace) {
+ 
+ 		if (key == null) {
+ 			NullPointerException e = new NullPointerException(
+@@ -869,6 +889,10 @@
+ 
+ 		boolean debug = this.logger.isEnabledFor(DEBUG);
+ 
++		if (trace != null) {
++			trace.log("visit", "current=" + LookupTrace.node(this.localNode)
++					+ " target=" + LookupTrace.hash(key));
++		}
+ 		// check if the local node is the only node in the network
+ 		Node successor = this.references.getSuccessor();
+ 		if (successor == null) {
+@@ -879,6 +903,10 @@
+ 								+ "my own "
+ 								+ "successor; return reference on me: "
+ 								+ this.getID());
++			}
++			if (trace != null) {
++				trace.log("resolve", "owner=" + LookupTrace.node(this.localNode)
++						+ " reason=NO_SUCCESSOR");
+ 			}
+ 			return this.localNode;
+ 		}
+@@ -900,6 +928,10 @@
+ 							+ successor.getNodeID() + " of type "
+ 							+ successor.getClass());
+ 				}
++				if (trace != null) {
++					trace.log("resolve", "owner=" + LookupTrace.node(successor)
++							+ " reason=TARGET_IN_(CURRENT,SUCCESSOR]");
++				}
+ 				return successor;
+ 			} catch (Exception e) {
+ 				// not successful, delete node from successor list and finger
+@@ -908,7 +940,7 @@
+ 						.warn("Successor did not respond! Removing it from all "
+ 								+ "lists and retrying...");
+ 				this.references.removeReference(successor);
+-				return findSuccessor(key);
++				return findSuccessor(key, trace);
+ 			}
+ 		}
+ 
+@@ -917,7 +949,7 @@
+ 		else {
+ 
+ 			Node closestPrecedingNode = this.references
+-					.getClosestPrecedingNode(key);
++					.getClosestPrecedingNode(key, trace);
+ 
+ 			try {
+ 				if (debug) {
+@@ -926,8 +958,13 @@
+ 									+ closestPrecedingNode.getNodeID()
+ 									+ " concerning key " + key + " to look up");
+ 				}
+-				return closestPrecedingNode.findSuccessor(key);
++				return trace == null ? closestPrecedingNode.findSuccessor(key)
++						: closestPrecedingNode.findSuccessor(key, trace.nextHop());
+ 			} catch (CommunicationException e) {
++				if (trace != null) {
++					trace.log("route_retry", "failed=" + LookupTrace.node(closestPrecedingNode)
++							+ " reason=COMMUNICATION_FAILURE");
++				}
+ 				this.logger
+ 						.error("Communication failure while requesting successor "
+ 								+ "for key "
+@@ -937,7 +974,7 @@
+ 								+ " - looking up successor for failed node "
+ 								+ closestPrecedingNode.toString());
+ 				this.references.removeReference(closestPrecedingNode);
+-				return findSuccessor(key);
++				return findSuccessor(key, trace);
+ 			}
+ 		}
+ 	}
+diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/NodeImpl.java b/src/de/uniba/wiai/lspi/chord/service/impl/NodeImpl.java
+--- a/src/de/uniba/wiai/lspi/chord/service/impl/NodeImpl.java
++++ b/src/de/uniba/wiai/lspi/chord/service/impl/NodeImpl.java
+@@ -41,6 +41,7 @@
+ import de.uniba.wiai.lspi.chord.com.CommunicationException;
+ import de.uniba.wiai.lspi.chord.com.Endpoint;
+ import de.uniba.wiai.lspi.chord.com.Entry;
++import de.uniba.wiai.lspi.chord.com.LookupTrace;
+ import de.uniba.wiai.lspi.chord.com.Node;
+ import de.uniba.wiai.lspi.chord.com.RefsAndEntries;
+ import de.uniba.wiai.lspi.chord.data.ID;
+@@ -159,6 +160,11 @@
+ 		return this.impl.findSuccessor(key);
+ 	}
+ 
++	@Override
++	public final Node findSuccessor(ID key, LookupTrace trace) {
++		return this.impl.findSuccessor(key, trace);
++	}
++
+ 	/**
+ 	 * {@inheritDoc}
+ 	 */
+@@ -237,11 +243,10 @@
+ 
+ 		// Possible, but rare situation: a new node has joined which now is
+ 		// responsible for the id!
+-		if ((this.references.getPredecessor() == null)
+-				|| !toInsert.getId().isInInterval(
+-						this.references.getPredecessor().getNodeID(),
+-						this.nodeID)) {
+-			this.references.getPredecessor().insertEntry(toInsert); 
++		Node predecessor = this.references.getPredecessor();
++		if (predecessor != null
++				&& !toInsert.getId().isInInterval(predecessor.getNodeID(), this.nodeID)) {
++			predecessor.insertEntry(toInsert);
+ 			return;
+ 		}
+ 
+diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/References.java b/src/de/uniba/wiai/lspi/chord/service/impl/References.java
+--- a/src/de/uniba/wiai/lspi/chord/service/impl/References.java
++++ b/src/de/uniba/wiai/lspi/chord/service/impl/References.java
+@@ -40,6 +40,7 @@
+ 
+ import de.uniba.wiai.lspi.chord.com.CommunicationException;
+ import de.uniba.wiai.lspi.chord.com.Entry;
++import de.uniba.wiai.lspi.chord.com.LookupTrace;
+ import de.uniba.wiai.lspi.chord.com.Node;
+ import de.uniba.wiai.lspi.chord.com.Proxy;
+ import de.uniba.wiai.lspi.chord.data.ID;
+@@ -75,6 +76,9 @@
+ 	 * This node's predecessor.
+ 	 */
+ 	private Node predecessor = null;
++
++	// Increment on assignment and on clear, even when the same node returns.
++	private long predecessorGeneration;
+ 
+ 	/**
+ 	 * This node's local ID.
+@@ -142,7 +146,11 @@
+ 	 *             If ID is <code>null</code>.
+ 	 * @return Reference on closest preceding node.
+ 	 */
+-	final synchronized Node getClosestPrecedingNode(ID key) {
++	final Node getClosestPrecedingNode(ID key) {
++		return getClosestPrecedingNode(key, null);
++	}
++
++	final synchronized Node getClosestPrecedingNode(ID key, LookupTrace trace) {
+ 
+ 		if (key == null) {
+ 			NullPointerException e = new NullPointerException(
+@@ -204,6 +212,20 @@
+ 		if (closestNode == null) {
+ 			throw new NullPointerException("closestNode must not be null!");
+ 		}
++		if (trace != null) {
++			String source = "finger";
++			if (closestNode == closestNodeSL) {
++				source = "successor_list";
++			}
++			if (closestNode == predecessorIfAppropriate) {
++				source = "predecessor";
++			}
++			trace.log("forward", "next=" + LookupTrace.node(closestNode)
++					+ " source=" + source + " reason=CLOSEST_PRECEDING"
++					+ " finger=" + LookupTrace.node(closestNodeFT)
++					+ " successors=" + LookupTrace.node(closestNodeSL)
++					+ " predecessor=" + LookupTrace.node(predecessorIfAppropriate));
++		}
+ 
+ 		/*
+ 		 * Following code is too complicated.
+@@ -368,6 +390,7 @@
+ 
+ 		if (oldReference.equals(this.getPredecessor())) {
+ 			this.predecessor = null;
++			this.predecessorGeneration++;
+ 		}
+ 
+ 		disconnectIfUnreferenced(oldReference);
+@@ -454,6 +477,14 @@
+ 		return this.predecessor;
+ 	}
+ 
++	final synchronized long getPredecessorGeneration() {
++		return this.predecessorGeneration;
++	}
++
++	URL getLocalURL() {
++		return this.localURL;
++	}
++
+ 	/**
+ 	 * Sets the given reference as this node's predecessor. If the former value
+ 	 * of this predecessor's node was <code>null</code> and if this reference
+@@ -481,6 +512,7 @@
+ 		if (!(potentialPredecessor.equals(this.predecessor))) {
+ 			Node formerPredecessor = this.predecessor;
+ 			this.predecessor = potentialPredecessor;
++			this.predecessorGeneration++;
+ 			if (formerPredecessor != null) {
+ 				this.disconnectIfUnreferenced(formerPredecessor);
+ 				/*
