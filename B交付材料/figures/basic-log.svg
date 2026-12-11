@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1117" viewBox="0 0 1180 1117">
+<rect width="100%" height="100%" fill="#f3f6fa"/>
+<style>text{font-family:Consolas,"Microsoft YaHei",monospace;fill:#172235}</style>
+<text x="36" y="48" font-size="26" font-weight="bold">B 原版基础场景：真实日志摘录</text>
+<text x="36" y="82" font-size="15">来源 results/basic-original-1/console.log｜程序生成的摘录图，非运行窗口截图</text>
+<text x="36" y="128" font-size="17">[  36.369s] PASS insert cross-node reads 500/500</text>
+<text x="36" y="157" font-size="17">[  36.371s] PASS one key maps to multiple distinct values</text>
+<text x="36" y="186" font-size="17">[  36.373s] PASS remove(key,value) preserves the other value</text>
+<text x="36" y="215" font-size="17">[  36.373s] PASS deleted key absent: book:000</text>
+<text x="36" y="244" font-size="17">[  36.374s] PASS deleted key absent: book:001</text>
+<text x="36" y="273" font-size="17">[  36.374s] PASS deleted key absent: book:002</text>
+<text x="36" y="302" font-size="17">[  36.375s] PASS deleted key absent: book:003</text>
+<text x="36" y="331" font-size="17">[  36.376s] PASS deleted key absent: book:004</text>
+<text x="36" y="360" font-size="17">[  36.376s] PASS deleted key absent: book:005</text>
+<text x="36" y="389" font-size="17">[  36.377s] PASS deleted key absent: book:006</text>
+<text x="36" y="418" font-size="17">[  36.377s] PASS deleted key absent: book:007</text>
+<text x="36" y="447" font-size="17">[  36.378s] PASS deleted key absent: book:008</text>
+<text x="36" y="476" font-size="17">[  36.379s] PASS deleted key absent: book:009</text>
+<text x="36" y="505" font-size="17">[  36.380s] PASS deleted key absent: book:010</text>
+<text x="36" y="534" font-size="17">[  36.381s] PASS deleted key absent: book:011</text>
+<text x="36" y="563" font-size="17">[  36.382s] PASS deleted key absent: book:012</text>
+<text x="36" y="592" font-size="17">[  36.382s] PASS deleted key absent: book:013</text>
+<text x="36" y="621" font-size="17">[  36.383s] PASS deleted key absent: book:014</text>
+<text x="36" y="650" font-size="17">[  36.383s] PASS deleted key absent: book:015</text>
+<text x="36" y="679" font-size="17">[  36.384s] PASS deleted key absent: book:016</text>
+<text x="36" y="708" font-size="17">[  36.385s] PASS deleted key absent: book:017</text>
+<text x="36" y="737" font-size="17">[  36.386s] PASS deleted key absent: book:018</text>
+<text x="36" y="766" font-size="17">[  36.387s] PASS deleted key absent: book:019</text>
+<text x="36" y="795" font-size="17">[  36.387s] PASS missing key returns empty set</text>
+<text x="36" y="824" font-size="17">[  60.415s] PASS normal_leave cross-node reads 320/320</text>
+<text x="36" y="853" font-size="17">[  84.436s] PASS rejoin cross-node reads 400/400</text>
+<text x="36" y="882" font-size="17">[  84.437s] PASS node4 is node0 predecessor before fault</text>
+<text x="36" y="911" font-size="17">[  84.438s] PASS node4 is node3 successor before fault</text>
+<text x="36" y="940" font-size="17">[  84.443s] PASS faulted endpoint removed from registry</text>
+<text x="36" y="969" font-size="17">[  96.372s] PASS dead predecessor reference cleared within 30s</text>
+<text x="36" y="998" font-size="17">[  96.373s] PASS dead direct successor reference cleared within 30s</text>
+<text x="36" y="1027" font-size="17">[  99.392s] PASS post_fault cross-node reads 320/320</text>
+<text x="36" y="1056" font-size="17">[  99.395s] RESULT PASS</text>
+</svg>

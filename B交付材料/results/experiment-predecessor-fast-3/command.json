@@ -1,0 +1,17 @@
+{
+  "profile": "predecessor-fast",
+  "trial": 3,
+  "mode": "experiment",
+  "started_at": "2026-12-11T20:15:36.496021+08:00",
+  "command": [
+    "C:\\Users\\Lenovo\\.jdks\\ms-17.0.17\\bin\\java.exe",
+    "-XX:-UsePerfData",
+    "--add-opens=java.base/java.util.concurrent=ALL-UNNAMED",
+    "-Dlab.b.profile=predecessor-fast",
+    "-cp",
+    "C:\\Users\\Lenovo\\Documents\\Codex\\2026-12-11\\new-chat-3\\work\\ds-b\\B交付材料\\dist\\openchord-b.jar;C:\\Users\\Lenovo\\Documents\\Codex\\2026-12-11\\new-chat-3\\work\\ds-b\\B交付材料\\openchord\\lib\\log4j.jar",
+    "de.uniba.wiai.lspi.chord.service.impl.BExperiment",
+    "experiment"
+  ],
+  "log": "results/experiment-predecessor-fast-3/console.log"
+}

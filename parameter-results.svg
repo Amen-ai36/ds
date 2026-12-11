@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="450" viewBox="0 0 1180 450">
+<rect width="100%" height="100%" fill="#f3f6fa"/>
+<style>text{font-family:Consolas,"Microsoft YaHei",monospace;fill:#172235}</style>
+<text x="36" y="48" font-size="26" font-weight="bold">B 源码参数对照：真实结果表</text>
+<text x="36" y="82" font-size="15">来源 results/summary.json、metrics.csv｜数据图，非运行窗口截图</text>
+<text x="36" y="128" font-size="17">profile                  notify/24s   ping/24s   entries   successor_clear/s</text>
+<text x="36" y="157" font-size="17">original                       10          10       300            7.854</text>
+<text x="36" y="186" font-size="17">stabilize-fast                 40          10       300            1.994</text>
+<text x="36" y="215" font-size="17">predecessor-fast               10          40       300            7.851</text>
+<text x="36" y="244" font-size="17">successors-3                   10          10       400            7.860</text>
+<text x="36" y="273" font-size="17"></text>
+<text x="36" y="302" font-size="17">每组 3 次实测，以上为中位数。12/12 轮通过。</text>
+<text x="36" y="331" font-size="17">每轮：故障前 500/500 读取成功；故障后 400/400 读取成功。</text>
+<text x="36" y="360" font-size="17">边界：oclocal 单 JVM、5 逻辑节点、100 键；不是跨主机网络性能。</text>
+<text x="36" y="389" font-size="17">前驱检查频率提高后 ping 增多，但本次前驱清理没有加快。</text>
+</svg>

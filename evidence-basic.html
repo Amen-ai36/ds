@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><title>B 原版操作实测</title><style>body{margin:0;background:#eef2f6;color:#172235;font:17px "Microsoft YaHei",Arial,sans-serif}main{max-width:1080px;margin:28px auto;background:white;padding:32px 38px;border-radius:12px}h1{font-size:28px;margin:0 0 10px}h2{font-size:22px}p{line-height:1.65}small{color:#52617a}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:12px 10px;border:1px solid #cad3df;text-align:left}th{background:#e8eef7}pre{background:#142032;color:#e2f3e9;padding:18px;white-space:pre-wrap;font:14px Consolas,monospace;line-height:1.6;border-radius:7px}.pass{color:#08794f;font-weight:bold}.note{background:#fff4d9;padding:12px 18px}a{color:#1b5bb9}</style><main><h1>实验3 · B 原版操作验证</h1><small>实测日志查看页｜来源：results/basic-original-1/console.log｜Windows / JDK 17.0.17</small><p class="pass">完整基础场景通过 32 项检查</p><p>5 个逻辑节点，100 个固定键；覆盖插入、跨节点查询、删除、正常退出、重新加入和原版故障模拟。</p><pre>METRIC insert_reads=500
+METRIC insert_success=500
+[  36.369s] PASS insert cross-node reads 500/500
+[  36.371s] PASS one key maps to multiple distinct values
+[  36.373s] PASS remove(key,value) preserves the other value
+[  36.373s] PASS deleted key absent: book:000
+[  36.374s] PASS deleted key absent: book:001
+[  36.374s] PASS deleted key absent: book:002
+[  36.375s] PASS deleted key absent: book:003
+[  36.376s] PASS deleted key absent: book:004
+[  36.376s] PASS deleted key absent: book:005
+[  36.377s] PASS deleted key absent: book:006
+[  36.377s] PASS deleted key absent: book:007
+[  36.378s] PASS deleted key absent: book:008
+[  36.379s] PASS deleted key absent: book:009
+[  36.380s] PASS deleted key absent: book:010
+[  36.381s] PASS deleted key absent: book:011
+[  36.382s] PASS deleted key absent: book:012
+[  36.382s] PASS deleted key absent: book:013
+[  36.383s] PASS deleted key absent: book:014
+[  36.383s] PASS deleted key absent: book:015
+[  36.384s] PASS deleted key absent: book:016
+[  36.385s] PASS deleted key absent: book:017
+[  36.386s] PASS deleted key absent: book:018
+[  36.387s] PASS deleted key absent: book:019
+[  36.387s] PASS missing key returns empty set
+[  36.391s] LEAVE node2 normally via ChordImpl.leave
+METRIC normal_leave_reads=320
+METRIC normal_leave_success=320
+[  60.415s] PASS normal_leave cross-node reads 320/320
+[  60.416s] REJOIN node2 using same URL and ID
+METRIC rejoin_reads=400
+METRIC rejoin_success=400
+[  84.436s] PASS rejoin cross-node reads 400/400
+[  84.437s] PASS node4 is node0 predecessor before fault
+[  84.438s] PASS node4 is node3 successor before fault
+[  84.438s] CRASH node4 using original ThreadEndpoint.crash (no graceful leave)
+[  84.443s] PASS faulted endpoint removed from registry
+METRIC predecessor_clear_ms=5838
+METRIC successor_clear_ms=11870
+[  96.372s] PASS dead predecessor reference cleared within 30s
+[  96.373s] PASS dead direct successor reference cleared within 30s
+METRIC post_fault_reads=320
+METRIC post_fault_success=320
+[  99.392s] PASS post_fault cross-node reads 320/320
+METRIC checks_passed=32
+[  99.395s] RESULT PASS</pre><p class="note">这是原始日志的浏览器查看页截图，非终端原生截图。使用 oclocal 单 JVM 逻辑节点；不代表跨主机性能。</p></main></html>

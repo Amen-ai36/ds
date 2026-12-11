@@ -1,0 +1,33 @@
+{
+  "profile": "baseline",
+  "trial": 1,
+  "mode": "basic",
+  "started_at": "2026-12-11T20:25:31.736253+08:00",
+  "command": [
+    "C:\\Users\\Lenovo\\.jdks\\ms-17.0.17\\bin\\java.exe",
+    "-XX:-UsePerfData",
+    "--add-opens=java.base/java.util.concurrent=ALL-UNNAMED",
+    "-Dlab.b.profile=baseline",
+    "-cp",
+    "C:\\Users\\Lenovo\\Documents\\Codex\\2026-12-11\\new-chat-3\\work\\ds-b\\B交付材料\\dist\\openchord-b.jar;C:\\Users\\Lenovo\\Documents\\Codex\\2026-12-11\\new-chat-3\\work\\ds-b\\B交付材料\\openchord\\lib\\log4j.jar",
+    "de.uniba.wiai.lspi.chord.service.impl.BExperiment",
+    "basic"
+  ],
+  "log": "results/basic-baseline-1/console.log",
+  "exit_code": 0,
+  "elapsed_seconds": 99.609,
+  "metrics": {
+    "insert_reads": 500,
+    "insert_success": 500,
+    "normal_leave_reads": 320,
+    "normal_leave_success": 320,
+    "rejoin_reads": 400,
+    "rejoin_success": 400,
+    "predecessor_clear_ms": 5857,
+    "successor_clear_ms": 11844,
+    "post_fault_reads": 320,
+    "post_fault_success": 320,
+    "checks_passed": 32
+  },
+  "passed": true
+}
