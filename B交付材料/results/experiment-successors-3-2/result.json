@@ -1,0 +1,43 @@
+{
+  "profile": "successors-3",
+  "trial": 2,
+  "mode": "experiment",
+  "started_at": "2026-12-11T20:15:06.557908+08:00",
+  "command": [
+    "C:\\Users\\Lenovo\\.jdks\\ms-17.0.17\\bin\\java.exe",
+    "-XX:-UsePerfData",
+    "--add-opens=java.base/java.util.concurrent=ALL-UNNAMED",
+    "-Dlab.b.profile=successors-3",
+    "-cp",
+    "C:\\Users\\Lenovo\\Documents\\Codex\\2026-12-11\\new-chat-3\\work\\ds-b\\B交付材料\\dist\\openchord-b.jar;C:\\Users\\Lenovo\\Documents\\Codex\\2026-12-11\\new-chat-3\\work\\ds-b\\B交付材料\\openchord\\lib\\log4j.jar",
+    "de.uniba.wiai.lspi.chord.service.impl.BExperiment",
+    "experiment"
+  ],
+  "log": "results/experiment-successors-3-2/console.log",
+  "exit_code": 0,
+  "elapsed_seconds": 75.688,
+  "metrics": {
+    "before_fault_reads": 500,
+    "before_fault_success": 500,
+    "node0_stored_entries": 83,
+    "node0_successor_count": 3,
+    "node1_stored_entries": 75,
+    "node1_successor_count": 3,
+    "node2_stored_entries": 78,
+    "node2_successor_count": 3,
+    "node3_stored_entries": 83,
+    "node3_successor_count": 3,
+    "node4_stored_entries": 81,
+    "node4_successor_count": 3,
+    "physical_entries": 400,
+    "idle_window_ms": 24003,
+    "idle_notify_calls": 10,
+    "idle_ping_calls": 10,
+    "predecessor_clear_ms": 1872,
+    "successor_clear_ms": 7928,
+    "post_fault_reads": 400,
+    "post_fault_success": 400,
+    "checks_passed": 7
+  },
+  "passed": true
+}

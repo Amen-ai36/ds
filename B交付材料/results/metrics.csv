@@ -1,0 +1,14 @@
+﻿profile,trial,mode,passed,exit_code,elapsed_seconds,before_fault_reads,before_fault_success,checks_passed,idle_notify_calls,idle_ping_calls,idle_window_ms,insert_reads,insert_success,node0_stored_entries,node0_successor_count,node1_stored_entries,node1_successor_count,node2_stored_entries,node2_successor_count,node3_stored_entries,node3_successor_count,node4_stored_entries,node4_successor_count,normal_leave_reads,normal_leave_success,physical_entries,post_fault_reads,post_fault_success,predecessor_clear_ms,rejoin_reads,rejoin_success,successor_clear_ms
+original,1,basic,True,0,99.781,,,32,,,,500,500,,,,,,,,,,,320,320,,320,320,5838,400,400,11870
+original,1,experiment,True,0,75.766,500,500,7,10,10,24014,,,58,2,53,2,61,2,64,2,64,2,,,300,400,400,1801,,,7839
+original,2,experiment,True,0,75.734,500,500,7,10,10,24013,,,58,2,53,2,61,2,64,2,64,2,,,300,400,400,1867,,,7915
+original,3,experiment,True,0,75.672,500,500,7,10,10,24009,,,58,2,53,2,61,2,64,2,64,2,,,300,400,400,1803,,,7854
+predecessor-fast,1,experiment,True,0,75.781,500,500,7,10,40,24002,,,58,2,53,2,61,2,64,2,64,2,,,300,400,400,1925,,,7838
+predecessor-fast,2,experiment,True,0,75.719,500,500,7,10,40,24013,,,58,2,53,2,61,2,64,2,64,2,,,300,400,400,1929,,,7851
+predecessor-fast,3,experiment,True,0,75.687,500,500,7,10,40,24002,,,58,2,53,2,61,2,64,2,64,2,,,300,400,400,1992,,,7910
+stabilize-fast,1,experiment,True,0,69.906,500,500,7,40,10,24002,,,58,2,53,2,61,2,64,2,64,2,,,300,400,400,1801,,,1987
+stabilize-fast,2,experiment,True,0,69.844,500,500,7,40,10,24014,,,58,2,53,2,61,2,64,2,64,2,,,300,400,400,1866,,,1994
+stabilize-fast,3,experiment,True,0,69.859,500,500,7,37,10,24008,,,58,2,53,2,61,2,64,2,64,2,,,300,400,400,1867,,,2055
+successors-3,1,experiment,True,0,75.797,500,500,7,10,10,24001,,,83,3,75,3,78,3,83,3,81,3,,,400,400,400,1800,,,7838
+successors-3,2,experiment,True,0,75.688,500,500,7,10,10,24003,,,83,3,75,3,78,3,83,3,81,3,,,400,400,400,1872,,,7928
+successors-3,3,experiment,True,0,75.641,500,500,7,10,10,24012,,,83,3,75,3,78,3,83,3,81,3,,,400,400,400,1869,,,7860
