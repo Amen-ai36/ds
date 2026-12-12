@@ -1,0 +1,17 @@
+[  0.000s] RUN case=crash variant=original
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - Configuring log4j with 'log4j.properties'.
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - log4j configured with 'log4j.properties'.
+[  0.027s] NODE url=oclocal://crash-observer/ id=2000000000000000000000000000000000000000
+[  0.028s] NODE url=oclocal://crash-peer/ id=E000000000000000000000000000000000000000
+[  0.029s] PASS observer predecessor is the crash target
+[  1.033s] PASS scheduled healthy ping reached peer
+[  1.033s] EVENT crash peer=oclocal://crash-peer/ via ThreadEndpoint.crash
+[  2.042s] PASS scheduled detector removed crashed predecessor
+[  2.042s] PASS removal respects threshold lower bound
+[  2.045s] PASS dead peer removed from successor list
+[  2.045s] RESULT case=crash threshold=1 elapsed_ms=1007
+[  2.046s] NODE url=oclocal://crash-peer/ id=E000000000000000000000000000000000000000
+[  3.044s] PASS scheduled ping reached rejoined peer
+[  3.045s] PASS same URL and ID restored as predecessor
+[  3.049s] PASS lookup returned [after-rejoin]
+[  3.049s] RESULT case=rejoin status=PASS

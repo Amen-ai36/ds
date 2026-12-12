@@ -1,0 +1,17 @@
+[  0.000s] RUN case=network variant=c
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - Configuring log4j with 'log4j.properties'.
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - log4j configured with 'log4j.properties'.
+[  0.050s] READY ocsocket://127.0.0.1:53850/ id=A000000000000000000000000000000000000000
+[  0.140s] DONE stabilize
+[  0.230s] DONE stabilize
+[  0.322s] DONE stabilize
+[  0.406s] DONE stabilize
+[  0.621s] DONE stabilize
+[  0.736s] DONE stabilize
+[  0.854s] DONE stabilize
+[  0.970s] DONE stabilize
+[  1.085s] PASS network ring successor
+[  1.085s] DONE successor 3
+[C-LOOKUP] query=d80a1b45-858b-48ee-9844-fb827f508047 attempt=1 hop=1 event=visit current=ocsocket://127.0.0.1:53850/@A000000000000000000000000000000000000000 target=A5FD504C20F750E216241DE8A9CB2F66DE8056CE
+[C-LOOKUP] query=d80a1b45-858b-48ee-9844-fb827f508047 attempt=1 hop=1 event=resolve owner=ocsocket://127.0.0.1:53851/@E000000000000000000000000000000000000000 reason=TARGET_IN_(CURRENT,SUCCESSOR]
+[  1.514s] STOP fixture JVM

@@ -1,0 +1,29 @@
+[  0.000s] RUN case=crash variant=c
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - Configuring log4j with 'log4j.properties'.
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - log4j configured with 'log4j.properties'.
+[  0.026s] NODE url=oclocal://crash-observer/ id=2000000000000000000000000000000000000000
+[  0.027s] NODE url=oclocal://crash-peer/ id=E000000000000000000000000000000000000000
+[  0.028s] PASS observer predecessor is the crash target
+[  1.032s] PASS scheduled healthy ping reached peer
+[  1.032s] EVENT crash peer=oclocal://crash-peer/ via ThreadEndpoint.crash
+[C-PRED] observer=oclocal://crash-observer/ predecessor=oclocal://crash-peer/@E000000000000000000000000000000000000000 generation=1 ping=ok action=reset streak=0 threshold=3
+[C-PRED] observer=oclocal://crash-peer/ predecessor=oclocal://crash-observer/@2000000000000000000000000000000000000000 generation=1 ping=ok action=reset streak=0 threshold=3
+[C-PRED] observer=oclocal://crash-observer/ predecessor=oclocal://crash-peer/@E000000000000000000000000000000000000000 generation=1 ping=failed action=keep streak=1 threshold=3
+[C-PRED] observer=oclocal://crash-observer/ predecessor=oclocal://crash-peer/@E000000000000000000000000000000000000000 generation=1 ping=failed action=keep streak=2 threshold=3
+[C-PRED] observer=oclocal://crash-observer/ predecessor=oclocal://crash-peer/@E000000000000000000000000000000000000000 generation=1 ping=failed action=remove streak=3 threshold=3
+[  4.052s] PASS scheduled detector removed crashed predecessor
+[  4.052s] PASS removal respects threshold lower bound
+[  4.055s] PASS dead peer removed from successor list
+[  4.055s] RESULT case=crash threshold=3 elapsed_ms=3019
+[  4.056s] NODE url=oclocal://crash-peer/ id=E000000000000000000000000000000000000000
+[C-PRED] observer=oclocal://crash-observer/ predecessor=oclocal://crash-peer/@E000000000000000000000000000000000000000 generation=3 ping=ok action=reset streak=0 threshold=3
+[  5.054s] PASS scheduled ping reached rejoined peer
+[  5.054s] PASS same URL and ID restored as predecessor
+[C-PRED] observer=oclocal://crash-peer/ predecessor=oclocal://crash-observer/@2000000000000000000000000000000000000000 generation=1 ping=ok action=reset streak=0 threshold=3
+[C-LOOKUP] query=e59ca26a-7627-4c57-8b51-8690e209ce51 attempt=0 hop=0 event=begin key="[Key: book:7]" hash=A5FD504C20F750E216241DE8A9CB2F66DE8056CE origin=oclocal://crash-observer/@2000000000000000000000000000000000000000
+[C-LOOKUP] query=e59ca26a-7627-4c57-8b51-8690e209ce51 attempt=1 hop=0 event=visit current=oclocal://crash-observer/@2000000000000000000000000000000000000000 target=A5FD504C20F750E216241DE8A9CB2F66DE8056CE
+[C-LOOKUP] query=e59ca26a-7627-4c57-8b51-8690e209ce51 attempt=1 hop=0 event=resolve owner=oclocal://crash-peer/@E000000000000000000000000000000000000000 reason=TARGET_IN_(CURRENT,SUCCESSOR]
+[C-LOOKUP] query=e59ca26a-7627-4c57-8b51-8690e209ce51 attempt=1 hop=0 event=read owner=oclocal://crash-peer/@E000000000000000000000000000000000000000
+[C-LOOKUP] query=e59ca26a-7627-4c57-8b51-8690e209ce51 attempt=1 hop=0 event=complete values=1
+[  5.061s] PASS lookup returned [after-rejoin]
+[  5.062s] RESULT case=rejoin status=PASS

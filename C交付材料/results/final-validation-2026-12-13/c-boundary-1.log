@@ -1,0 +1,27 @@
+[  0.000s] RUN case=boundary variant=c
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - Configuring log4j with 'log4j.properties'.
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - log4j configured with 'log4j.properties'.
+[  0.022s] NODE url=oclocal://boundary-a/ id=2000000000000000000000000000000000000000
+[  0.024s] NODE url=oclocal://boundary-owner/ id=0F399551F469E80D659679FFAB44C7F559775CC1
+[  0.026s] PASS ring successor oclocal://boundary-a/ -> oclocal://boundary-owner/
+[  0.026s] PASS ring successor oclocal://boundary-owner/ -> oclocal://boundary-a/
+[  0.026s] PASS routing selects the node whose ID equals the key hash
+[C-LOOKUP] query=042d582c-04e9-4e20-a1d6-e93e815f597b attempt=0 hop=0 event=begin key="[Key: exact-owner]" hash=0F399551F469E80D659679FFAB44C7F559775CC1 origin=oclocal://boundary-a/@2000000000000000000000000000000000000000
+[C-LOOKUP] query=042d582c-04e9-4e20-a1d6-e93e815f597b attempt=1 hop=0 event=visit current=oclocal://boundary-a/@2000000000000000000000000000000000000000 target=0F399551F469E80D659679FFAB44C7F559775CC1
+[C-LOOKUP] query=042d582c-04e9-4e20-a1d6-e93e815f597b attempt=1 hop=0 event=resolve owner=oclocal://boundary-owner/@0F399551F469E80D659679FFAB44C7F559775CC1 reason=TARGET_IN_(CURRENT,SUCCESSOR]
+[C-LOOKUP] query=042d582c-04e9-4e20-a1d6-e93e815f597b attempt=1 hop=0 event=read owner=oclocal://boundary-owner/@0F399551F469E80D659679FFAB44C7F559775CC1
+[C-LOOKUP] query=042d582c-04e9-4e20-a1d6-e93e815f597b attempt=1 hop=0 event=complete values=1
+[  0.027s] PASS remote read at inclusive upper bound
+[C-LOOKUP] query=699c2f73-65c5-46fc-8bed-4185152843f6 attempt=0 hop=0 event=begin key="[Key: exact-owner]" hash=0F399551F469E80D659679FFAB44C7F559775CC1 origin=oclocal://boundary-owner/@0F399551F469E80D659679FFAB44C7F559775CC1
+[C-LOOKUP] query=699c2f73-65c5-46fc-8bed-4185152843f6 attempt=1 hop=0 event=visit current=oclocal://boundary-owner/@0F399551F469E80D659679FFAB44C7F559775CC1 target=0F399551F469E80D659679FFAB44C7F559775CC1
+[C-LOOKUP] query=699c2f73-65c5-46fc-8bed-4185152843f6 attempt=1 hop=0 event=resolve owner=oclocal://boundary-owner/@0F399551F469E80D659679FFAB44C7F559775CC1 reason=TARGET_EQUALS_CURRENT
+[C-LOOKUP] query=699c2f73-65c5-46fc-8bed-4185152843f6 attempt=1 hop=0 event=read owner=oclocal://boundary-owner/@0F399551F469E80D659679FFAB44C7F559775CC1
+[C-LOOKUP] query=699c2f73-65c5-46fc-8bed-4185152843f6 attempt=1 hop=0 event=complete values=1
+[  0.027s] PASS owner reads its own ID
+[C-LOOKUP] query=de1e2939-7490-4c29-8507-25daf9c8f5c6 attempt=0 hop=0 event=begin key="[Key: exact-owner]" hash=0F399551F469E80D659679FFAB44C7F559775CC1 origin=oclocal://boundary-owner/@0F399551F469E80D659679FFAB44C7F559775CC1
+[C-LOOKUP] query=de1e2939-7490-4c29-8507-25daf9c8f5c6 attempt=1 hop=0 event=visit current=oclocal://boundary-owner/@0F399551F469E80D659679FFAB44C7F559775CC1 target=0F399551F469E80D659679FFAB44C7F559775CC1
+[C-LOOKUP] query=de1e2939-7490-4c29-8507-25daf9c8f5c6 attempt=1 hop=0 event=resolve owner=oclocal://boundary-owner/@0F399551F469E80D659679FFAB44C7F559775CC1 reason=TARGET_EQUALS_CURRENT
+[C-LOOKUP] query=de1e2939-7490-4c29-8507-25daf9c8f5c6 attempt=1 hop=0 event=read owner=oclocal://boundary-owner/@0F399551F469E80D659679FFAB44C7F559775CC1
+[C-LOOKUP] query=de1e2939-7490-4c29-8507-25daf9c8f5c6 attempt=1 hop=0 event=complete values=0
+[  0.028s] PASS delete at inclusive upper bound
+[  0.028s] RESULT case=exact_owner status=PASS

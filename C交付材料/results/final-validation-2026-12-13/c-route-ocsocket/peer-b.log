@@ -1,0 +1,19 @@
+[  0.000s] RUN case=network variant=c
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - Configuring log4j with 'log4j.properties'.
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - log4j configured with 'log4j.properties'.
+[  0.052s] READY ocsocket://127.0.0.1:53849/ id=6000000000000000000000000000000000000000
+[  0.085s] DONE stabilize
+[  0.147s] DONE stabilize
+[  0.205s] DONE stabilize
+[  0.266s] DONE stabilize
+[  0.449s] DONE stabilize
+[  0.537s] DONE stabilize
+[  0.628s] DONE stabilize
+[  0.712s] DONE stabilize
+[  0.923s] DONE stabilize
+[  1.044s] DONE stabilize
+[  1.159s] DONE stabilize
+[  1.275s] DONE stabilize
+[  1.391s] PASS network ring successor
+[  1.391s] DONE successor 2
+[  2.192s] STOP fixture JVM

@@ -1,0 +1,71 @@
+[  0.000s] RUN case=route variant=c
+[  0.008s] CONFIG successor_capacity=2 profile=baseline
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - Configuring log4j with 'log4j.properties'.
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - log4j configured with 'log4j.properties'.
+[  0.022s] NODE url=oclocal://trace-a/ id=2000000000000000000000000000000000000000
+[C-LOOKUP] query=6dbdcb61-8541-4133-be9a-4b7e323dd68e attempt=0 hop=0 event=begin key="[Key: single-missing]" hash=DCD3F7CF218EA90E5FF64CEBB118531F55926ACB origin=oclocal://trace-a/@2000000000000000000000000000000000000000
+[C-LOOKUP] query=6dbdcb61-8541-4133-be9a-4b7e323dd68e attempt=1 hop=0 event=visit current=oclocal://trace-a/@2000000000000000000000000000000000000000 target=DCD3F7CF218EA90E5FF64CEBB118531F55926ACB
+[C-LOOKUP] query=6dbdcb61-8541-4133-be9a-4b7e323dd68e attempt=1 hop=0 event=resolve owner=oclocal://trace-a/@2000000000000000000000000000000000000000 reason=NO_SUCCESSOR
+[C-LOOKUP] query=6dbdcb61-8541-4133-be9a-4b7e323dd68e attempt=1 hop=0 event=read owner=oclocal://trace-a/@2000000000000000000000000000000000000000
+[C-LOOKUP] query=6dbdcb61-8541-4133-be9a-4b7e323dd68e attempt=1 hop=0 event=complete values=0
+[  0.025s] PASS single node lookup
+[C-LOOKUP] query=e08e680d-327c-445f-ad5a-b90a5e180399 attempt=0 hop=0 event=begin key="[Key: single-missing]" hash=DCD3F7CF218EA90E5FF64CEBB118531F55926ACB origin=oclocal://trace-a/@2000000000000000000000000000000000000000
+[C-LOOKUP] query=e08e680d-327c-445f-ad5a-b90a5e180399 attempt=1 hop=0 event=visit current=oclocal://trace-a/@2000000000000000000000000000000000000000 target=DCD3F7CF218EA90E5FF64CEBB118531F55926ACB
+[C-LOOKUP] query=e08e680d-327c-445f-ad5a-b90a5e180399 attempt=1 hop=0 event=resolve owner=oclocal://trace-a/@2000000000000000000000000000000000000000 reason=NO_SUCCESSOR
+[C-LOOKUP] query=e08e680d-327c-445f-ad5a-b90a5e180399 attempt=1 hop=0 event=read owner=oclocal://trace-a/@2000000000000000000000000000000000000000
+[C-LOOKUP] query=e08e680d-327c-445f-ad5a-b90a5e180399 attempt=1 hop=0 event=complete values=1
+[  0.025s] PASS single node can store and retrieve without a predecessor
+[C-LOOKUP] query=436ee126-fda1-4a42-91e6-85cbe3929adb attempt=0 hop=0 event=begin key="[Key: single-missing]" hash=DCD3F7CF218EA90E5FF64CEBB118531F55926ACB origin=oclocal://trace-a/@2000000000000000000000000000000000000000
+[C-LOOKUP] query=436ee126-fda1-4a42-91e6-85cbe3929adb attempt=1 hop=0 event=visit current=oclocal://trace-a/@2000000000000000000000000000000000000000 target=DCD3F7CF218EA90E5FF64CEBB118531F55926ACB
+[C-LOOKUP] query=436ee126-fda1-4a42-91e6-85cbe3929adb attempt=1 hop=0 event=resolve owner=oclocal://trace-a/@2000000000000000000000000000000000000000 reason=NO_SUCCESSOR
+[C-LOOKUP] query=436ee126-fda1-4a42-91e6-85cbe3929adb attempt=1 hop=0 event=read owner=oclocal://trace-a/@2000000000000000000000000000000000000000
+[C-LOOKUP] query=436ee126-fda1-4a42-91e6-85cbe3929adb attempt=1 hop=0 event=complete values=0
+[  0.025s] PASS single node can delete the stored value
+[  0.027s] NODE url=oclocal://trace-b/ id=6000000000000000000000000000000000000000
+[  0.028s] NODE url=oclocal://trace-c/ id=A000000000000000000000000000000000000000
+[  0.030s] NODE url=oclocal://trace-d/ id=E000000000000000000000000000000000000000
+[  0.033s] PASS ring successor oclocal://trace-a/ -> oclocal://trace-b/
+[  0.033s] PASS ring successor oclocal://trace-b/ -> oclocal://trace-c/
+[  0.033s] PASS ring successor oclocal://trace-c/ -> oclocal://trace-d/
+[  0.033s] PASS ring successor oclocal://trace-d/ -> oclocal://trace-a/
+[  0.033s] INPUT retrieve key=book:7 from=oclocal://trace-a/ expected_owner=oclocal://trace-d/
+[C-LOOKUP] query=cd9396da-7bd9-4843-85a2-4cdc5fb0cd7c attempt=0 hop=0 event=begin key="[Key: book:7]" hash=A5FD504C20F750E216241DE8A9CB2F66DE8056CE origin=oclocal://trace-a/@2000000000000000000000000000000000000000
+[C-LOOKUP] query=cd9396da-7bd9-4843-85a2-4cdc5fb0cd7c attempt=1 hop=0 event=visit current=oclocal://trace-a/@2000000000000000000000000000000000000000 target=A5FD504C20F750E216241DE8A9CB2F66DE8056CE
+[C-LOOKUP] query=cd9396da-7bd9-4843-85a2-4cdc5fb0cd7c attempt=1 hop=0 event=forward next=oclocal://trace-c/@A000000000000000000000000000000000000000 source=successor_list reason=CLOSEST_PRECEDING finger=oclocal://trace-c/@A000000000000000000000000000000000000000 successors=oclocal://trace-c/@A000000000000000000000000000000000000000 predecessor=-
+[C-LOOKUP] query=cd9396da-7bd9-4843-85a2-4cdc5fb0cd7c attempt=1 hop=1 event=visit current=oclocal://trace-c/@A000000000000000000000000000000000000000 target=A5FD504C20F750E216241DE8A9CB2F66DE8056CE
+[C-LOOKUP] query=cd9396da-7bd9-4843-85a2-4cdc5fb0cd7c attempt=1 hop=1 event=resolve owner=oclocal://trace-d/@E000000000000000000000000000000000000000 reason=TARGET_IN_(CURRENT,SUCCESSOR]
+[C-LOOKUP] query=cd9396da-7bd9-4843-85a2-4cdc5fb0cd7c attempt=1 hop=0 event=read owner=oclocal://trace-d/@E000000000000000000000000000000000000000
+[C-LOOKUP] query=cd9396da-7bd9-4843-85a2-4cdc5fb0cd7c attempt=1 hop=0 event=complete values=1
+[  0.033s] PASS cross-node lookup returned [distributed]
+[C-LOOKUP] query=193903bc-cd01-4a30-b289-66b31d2557d4 attempt=0 hop=0 event=begin key="[Key: route]" hash=FC166EB81361FF31179CD3C83DA3BFE088B851D3 origin=oclocal://trace-c/@A000000000000000000000000000000000000000
+[C-LOOKUP] query=193903bc-cd01-4a30-b289-66b31d2557d4 attempt=1 hop=0 event=visit current=oclocal://trace-c/@A000000000000000000000000000000000000000 target=FC166EB81361FF31179CD3C83DA3BFE088B851D3
+[C-LOOKUP] query=193903bc-cd01-4a30-b289-66b31d2557d4 attempt=1 hop=0 event=forward next=oclocal://trace-d/@E000000000000000000000000000000000000000 source=successor_list reason=CLOSEST_PRECEDING finger=oclocal://trace-d/@E000000000000000000000000000000000000000 successors=oclocal://trace-d/@E000000000000000000000000000000000000000 predecessor=-
+[C-LOOKUP] query=193903bc-cd01-4a30-b289-66b31d2557d4 attempt=1 hop=1 event=visit current=oclocal://trace-d/@E000000000000000000000000000000000000000 target=FC166EB81361FF31179CD3C83DA3BFE088B851D3
+[C-LOOKUP] query=193903bc-cd01-4a30-b289-66b31d2557d4 attempt=1 hop=1 event=resolve owner=oclocal://trace-a/@2000000000000000000000000000000000000000 reason=TARGET_IN_(CURRENT,SUCCESSOR]
+[C-LOOKUP] query=193903bc-cd01-4a30-b289-66b31d2557d4 attempt=1 hop=0 event=read owner=oclocal://trace-a/@2000000000000000000000000000000000000000
+[C-LOOKUP] query=193903bc-cd01-4a30-b289-66b31d2557d4 attempt=1 hop=0 event=complete values=1
+[  0.034s] PASS wrap-around lookup
+[C-LOOKUP] query=c4672909-9bfe-4ad7-a600-2de670fd269e attempt=0 hop=0 event=begin key="[Key: route]" hash=FC166EB81361FF31179CD3C83DA3BFE088B851D3 origin=oclocal://trace-b/@6000000000000000000000000000000000000000
+[C-LOOKUP] query=c4672909-9bfe-4ad7-a600-2de670fd269e attempt=1 hop=0 event=visit current=oclocal://trace-b/@6000000000000000000000000000000000000000 target=FC166EB81361FF31179CD3C83DA3BFE088B851D3
+[C-LOOKUP] query=c4672909-9bfe-4ad7-a600-2de670fd269e attempt=1 hop=0 event=forward next=oclocal://trace-d/@E000000000000000000000000000000000000000 source=successor_list reason=CLOSEST_PRECEDING finger=oclocal://trace-d/@E000000000000000000000000000000000000000 successors=oclocal://trace-d/@E000000000000000000000000000000000000000 predecessor=-
+[C-LOOKUP] query=c4672909-9bfe-4ad7-a600-2de670fd269e attempt=1 hop=1 event=visit current=oclocal://trace-d/@E000000000000000000000000000000000000000 target=FC166EB81361FF31179CD3C83DA3BFE088B851D3
+[C-LOOKUP] query=c4672909-9bfe-4ad7-a600-2de670fd269e attempt=1 hop=1 event=resolve owner=oclocal://trace-a/@2000000000000000000000000000000000000000 reason=TARGET_IN_(CURRENT,SUCCESSOR]
+[C-LOOKUP] query=c4672909-9bfe-4ad7-a600-2de670fd269e attempt=1 hop=0 event=read owner=oclocal://trace-a/@2000000000000000000000000000000000000000
+[C-LOOKUP] query=c4672909-9bfe-4ad7-a600-2de670fd269e attempt=1 hop=0 event=complete values=0
+[  0.034s] PASS deleted key lookup
+[  0.034s] EVENT crash routing peer oclocal://trace-c/
+[C-LOOKUP] query=b069749b-318c-4bb0-a765-bf42479213f7 attempt=0 hop=0 event=begin key="[Key: book:7]" hash=A5FD504C20F750E216241DE8A9CB2F66DE8056CE origin=oclocal://trace-a/@2000000000000000000000000000000000000000
+[C-LOOKUP] query=b069749b-318c-4bb0-a765-bf42479213f7 attempt=1 hop=0 event=visit current=oclocal://trace-a/@2000000000000000000000000000000000000000 target=A5FD504C20F750E216241DE8A9CB2F66DE8056CE
+[C-LOOKUP] query=b069749b-318c-4bb0-a765-bf42479213f7 attempt=1 hop=0 event=forward next=oclocal://trace-c/@A000000000000000000000000000000000000000 source=successor_list reason=CLOSEST_PRECEDING finger=oclocal://trace-c/@A000000000000000000000000000000000000000 successors=oclocal://trace-c/@A000000000000000000000000000000000000000 predecessor=-
+[C-LOOKUP] query=b069749b-318c-4bb0-a765-bf42479213f7 attempt=1 hop=0 event=route_retry failed=oclocal://trace-c/@A000000000000000000000000000000000000000 reason=COMMUNICATION_FAILURE
+[C-LOOKUP] query=b069749b-318c-4bb0-a765-bf42479213f7 attempt=1 hop=0 event=visit current=oclocal://trace-a/@2000000000000000000000000000000000000000 target=A5FD504C20F750E216241DE8A9CB2F66DE8056CE
+[C-LOOKUP] query=b069749b-318c-4bb0-a765-bf42479213f7 attempt=1 hop=0 event=forward next=oclocal://trace-b/@6000000000000000000000000000000000000000 source=successor_list reason=CLOSEST_PRECEDING finger=oclocal://trace-b/@6000000000000000000000000000000000000000 successors=oclocal://trace-b/@6000000000000000000000000000000000000000 predecessor=-
+[C-LOOKUP] query=b069749b-318c-4bb0-a765-bf42479213f7 attempt=1 hop=1 event=visit current=oclocal://trace-b/@6000000000000000000000000000000000000000 target=A5FD504C20F750E216241DE8A9CB2F66DE8056CE
+[C-LOOKUP] query=b069749b-318c-4bb0-a765-bf42479213f7 attempt=1 hop=1 event=forward next=oclocal://trace-c/@A000000000000000000000000000000000000000 source=successor_list reason=CLOSEST_PRECEDING finger=oclocal://trace-c/@A000000000000000000000000000000000000000 successors=oclocal://trace-c/@A000000000000000000000000000000000000000 predecessor=-
+[C-LOOKUP] query=b069749b-318c-4bb0-a765-bf42479213f7 attempt=1 hop=1 event=route_retry failed=oclocal://trace-c/@A000000000000000000000000000000000000000 reason=COMMUNICATION_FAILURE
+[C-LOOKUP] query=b069749b-318c-4bb0-a765-bf42479213f7 attempt=1 hop=1 event=visit current=oclocal://trace-b/@6000000000000000000000000000000000000000 target=A5FD504C20F750E216241DE8A9CB2F66DE8056CE
+[C-LOOKUP] query=b069749b-318c-4bb0-a765-bf42479213f7 attempt=1 hop=1 event=resolve owner=oclocal://trace-d/@E000000000000000000000000000000000000000 reason=TARGET_IN_(CURRENT,SUCCESSOR]
+[C-LOOKUP] query=b069749b-318c-4bb0-a765-bf42479213f7 attempt=1 hop=0 event=read owner=oclocal://trace-d/@E000000000000000000000000000000000000000
+[C-LOOKUP] query=b069749b-318c-4bb0-a765-bf42479213f7 attempt=1 hop=0 event=complete values=1
+[  0.037s] PASS lookup retried after routing peer crash
+[  0.037s] RESULT case=route status=PASS
