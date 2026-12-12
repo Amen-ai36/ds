@@ -3,6 +3,18 @@ Opened workspace root: ds
 Imported Eclipse project: OpenChord-Lab3-C
 Definition of ThreadEndpoint.java import CommunicationException resolved to:
   src/de/uniba/wiai/lspi/chord/com/CommunicationException.java
-Published diagnostics: 27 files, 0 errors, 38 warnings
-IDE compiler outputs: 117 class files
-Interactive verification using IDE compiler outputs: see ide-console.log
+
+Final clean language-server check (redhat.java, JDT LS, JDK 17 project runtime)
+Workspace: ds with C delivery and root VS Code settings, no build directory
+Opened 101 Java units (100 production sources and CExperiment.java).
+java/buildWorkspace returned 1 (succeeded).
+Published diagnostics: 0 errors, 38 warnings, 28 information messages.
+Log4jLogger.java: 0 errors, one warning about deprecated File.toURL().
+IDE compiler outputs: 118 application classes and 3 test classes.
+
+Additional check of the existing ds workspace's compiled outputs:
+OpenChord-Lab3-C: JDK 17, build/ide-classes, build/ide-tests, lib/log4j.jar
+Inferred ds project: extension JRE 25, inferred bin, config, lib/log4j.jar
+Launched both entry points from each classpath with the supplied VM arguments.
+Four-node route and single-node interactive insert/read/delete/read/exit passed.
+See ide-route.log and ide-console.log for the OpenChord-Lab3-C runs.

@@ -207,8 +207,11 @@ public final class ChordImpl implements Chord, Report, AsynChord {
 				+ ".unidentified");
 		this.logger.debug("Logger initialized.");
 
-		this.maintenanceTasks = new ScheduledThreadPoolExecutor(3,
+		ScheduledThreadPoolExecutor maintenance = new ScheduledThreadPoolExecutor(3,
 				new ChordThreadFactory("MaintenanceTaskExecution"));
+		// A simulated crash calls shutdown(), so cancel pending one-shot probes.
+		maintenance.setExecuteExistingDelayedTasksAfterShutdownPolicy(false);
+		this.maintenanceTasks = maintenance;
 		this.asyncExecutor = Executors.newFixedThreadPool(
 				ChordImpl.ASYNC_CALL_THREADS, new ChordThreadFactory(
 						"AsynchronousExecution"));
@@ -411,11 +414,9 @@ public final class ChordImpl implements Chord, Report, AsynChord {
 				ChordImpl.FIX_FINGER_TASK_START,
 				ChordImpl.FIX_FINGER_TASK_INTERVAL, TimeUnit.SECONDS);
 
-		// start thread which periodically checks whether predecessor has
-		// failed
-		this.maintenanceTasks.scheduleWithFixedDelay(new CheckPredecessorTask(
-				this.references), ChordImpl.CHECK_PREDECESSOR_TASK_START,
-				ChordImpl.CHECK_PREDECESSOR_TASK_INTERVAL, TimeUnit.SECONDS);
+		new CheckPredecessorTask(this.references).schedule(this.maintenanceTasks,
+				ChordImpl.CHECK_PREDECESSOR_TASK_START,
+				ChordImpl.CHECK_PREDECESSOR_TASK_INTERVAL);
 	}
 
 	public final void join(URL bootstrapURL) throws ServiceException {
@@ -892,6 +893,13 @@ public final class ChordImpl implements Chord, Report, AsynChord {
 		if (trace != null) {
 			trace.log("visit", "current=" + LookupTrace.node(this.localNode)
 					+ " target=" + LookupTrace.hash(key));
+		}
+		if (key.equals(this.getID())) {
+			if (trace != null) {
+				trace.log("resolve", "owner=" + LookupTrace.node(this.localNode)
+						+ " reason=TARGET_EQUALS_CURRENT");
+			}
+			return this.localNode;
 		}
 		// check if the local node is the only node in the network
 		Node successor = this.references.getSuccessor();

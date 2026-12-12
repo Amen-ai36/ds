@@ -1,0 +1,4 @@
+# Unified diff context needs its leading space even on blank or tab-indented lines.
+changes.patch text eol=lf whitespace=-space-before-tab,-blank-at-eol
+# Keep spaces printed by the original ID formatter and the interactive prompt.
+results/**/*.log whitespace=-blank-at-eol

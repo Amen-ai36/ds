@@ -1,40 +1,40 @@
 [  0.000s] RUN case=transient variant=c
 [main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - Configuring log4j with 'log4j.properties'.
 [main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - log4j configured with 'log4j.properties'.
-[  0.108s] NODE url=oclocal://live-peer/ id=E000000000000000000000000000000000000000
+[  0.051s] NODE url=oclocal://live-peer/ id=E000000000000000000000000000000000000000
 [C-PRED] observer=oclocal://probe-observer/ predecessor=oclocal://live-peer/@E000000000000000000000000000000000000000 generation=1 ping=ok action=reset streak=0 threshold=3
-[  0.113s] PASS healthy tick=1 predecessor=kept
+[  0.054s] PASS healthy tick=1 predecessor=kept
 [C-PRED] observer=oclocal://probe-observer/ predecessor=oclocal://live-peer/@E000000000000000000000000000000000000000 generation=1 ping=ok action=reset streak=0 threshold=3
-[  0.113s] PASS healthy tick=2 predecessor=kept
+[  0.054s] PASS healthy tick=2 predecessor=kept
 [C-PRED] observer=oclocal://probe-observer/ predecessor=oclocal://live-peer/@E000000000000000000000000000000000000000 generation=1 ping=ok action=reset streak=0 threshold=3
-[  0.113s] PASS healthy tick=3 predecessor=kept
-[  0.114s] RESULT case=healthy ticks=3 evictions=0 reattachments=0
+[  0.054s] PASS healthy tick=3 predecessor=kept
+[  0.055s] RESULT case=healthy ticks=3 evictions=0 reattachments=0
 [C-PRED] observer=oclocal://probe-observer/ predecessor=oclocal://live-peer/@E000000000000000000000000000000000000000 generation=1 ping=failed action=keep streak=1 threshold=3
-[  0.114s] PROBE transient tick=1 input=FAIL attempted=true predecessor=kept
-[  0.114s] PASS expected transient outcome tick=1
+[  0.055s] PROBE transient tick=1 input=FAIL attempted=true predecessor=kept
+[  0.055s] PASS expected transient outcome tick=1
 [C-PRED] observer=oclocal://probe-observer/ predecessor=oclocal://live-peer/@E000000000000000000000000000000000000000 generation=1 ping=failed action=keep streak=2 threshold=3
-[  0.115s] PROBE transient tick=2 input=FAIL attempted=true predecessor=kept
-[  0.115s] PASS expected transient outcome tick=2
+[  0.055s] PROBE transient tick=2 input=FAIL attempted=true predecessor=kept
+[  0.056s] PASS expected transient outcome tick=2
 [C-PRED] observer=oclocal://probe-observer/ predecessor=oclocal://live-peer/@E000000000000000000000000000000000000000 generation=1 ping=ok action=reset streak=2 threshold=3
-[  0.115s] PROBE transient tick=3 input=OK attempted=true predecessor=kept
-[  0.115s] PASS expected transient outcome tick=3
+[  0.056s] PROBE transient tick=3 input=OK attempted=true predecessor=kept
+[  0.056s] PASS expected transient outcome tick=3
 [C-PRED] observer=oclocal://probe-observer/ predecessor=oclocal://live-peer/@E000000000000000000000000000000000000000 generation=1 ping=failed action=keep streak=1 threshold=3
-[  0.115s] PROBE transient tick=4 input=FAIL attempted=true predecessor=kept
-[  0.116s] PASS expected transient outcome tick=4
+[  0.056s] PROBE transient tick=4 input=FAIL attempted=true predecessor=kept
+[  0.056s] PASS expected transient outcome tick=4
 [C-PRED] observer=oclocal://probe-observer/ predecessor=oclocal://live-peer/@E000000000000000000000000000000000000000 generation=1 ping=failed action=keep streak=2 threshold=3
-[  0.116s] PROBE transient tick=5 input=FAIL attempted=true predecessor=kept
-[  0.116s] PASS expected transient outcome tick=5
+[  0.056s] PROBE transient tick=5 input=FAIL attempted=true predecessor=kept
+[  0.056s] PASS expected transient outcome tick=5
 [C-PRED] observer=oclocal://probe-observer/ predecessor=oclocal://live-peer/@E000000000000000000000000000000000000000 generation=1 ping=ok action=reset streak=2 threshold=3
-[  0.116s] PROBE transient tick=6 input=OK attempted=true predecessor=kept
-[  0.116s] PASS expected transient outcome tick=6
-[  0.117s] PASS target stayed online throughout transient test
-[  0.117s] RESULT case=transient ticks=6 evictions=0 reattachments=0
+[  0.056s] PROBE transient tick=6 input=OK attempted=true predecessor=kept
+[  0.056s] PASS expected transient outcome tick=6
+[  0.056s] PASS target stayed online throughout transient test
+[  0.057s] RESULT case=transient ticks=6 evictions=0 reattachments=0
 [C-PRED] observer=oclocal://probe-observer/ predecessor=oclocal://live-peer/@E000000000000000000000000000000000000000 generation=1 ping=failed action=keep streak=1 threshold=3
 [C-PRED] observer=oclocal://probe-observer/ predecessor=oclocal://live-peer/@E000000000000000000000000000000000000000 generation=1 ping=failed action=keep streak=2 threshold=3
-[  0.119s] PASS probe is in flight
+[  0.058s] PASS probe is in flight
 [C-PRED] observer=oclocal://probe-observer/ predecessor=oclocal://live-peer/@E000000000000000000000000000000000000000 generation=1 ping=ok action=discard_stale_probe streak=2 threshold=3
-[  0.120s] PASS in-flight probe completed
+[  0.058s] PASS in-flight probe completed
 [C-PRED] observer=oclocal://probe-observer/ predecessor=oclocal://live-peer/@E000000000000000000000000000000000000000 generation=3 ping=failed action=keep streak=1 threshold=3
-[  0.120s] PASS reinstalled predecessor starts a fresh streak
+[  0.059s] PASS reinstalled predecessor starts a fresh streak
 [C-PRED] observer=oclocal://probe-observer/ predecessor=oclocal://live-peer/@E000000000000000000000000000000000000000 generation=3 ping=ok action=reset streak=1 threshold=3
-[  0.121s] RESULT case=new_generation status=PASS
+[  0.059s] RESULT case=new_generation status=PASS

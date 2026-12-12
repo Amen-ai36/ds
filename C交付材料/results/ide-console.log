@@ -18,15 +18,23 @@ Type 'help' for a list of available commands
 Console ready. 
 oc > Creating new chord network.
 oc > Value 'distributed' with key 'book:7' inserted successfully from node 'ide'.
-oc > [C-LOOKUP] query=7afbeceb-54a4-4b0a-9ff3-ecc656a2c4d5 attempt=0 hop=0 event=begin key="[Key: book:7]" hash=A5FD504C20F750E216241DE8A9CB2F66DE8056CE origin=oclocal://ide/@C08AD7DA9E4ECCED574DE925D2F368B5805A23CF
-[C-LOOKUP] query=7afbeceb-54a4-4b0a-9ff3-ecc656a2c4d5 attempt=1 hop=0 event=visit current=oclocal://ide/@C08AD7DA9E4ECCED574DE925D2F368B5805A23CF target=A5FD504C20F750E216241DE8A9CB2F66DE8056CE
-[C-LOOKUP] query=7afbeceb-54a4-4b0a-9ff3-ecc656a2c4d5 attempt=1 hop=0 event=resolve owner=oclocal://ide/@C08AD7DA9E4ECCED574DE925D2F368B5805A23CF reason=NO_SUCCESSOR
-[C-LOOKUP] query=7afbeceb-54a4-4b0a-9ff3-ecc656a2c4d5 attempt=1 hop=0 event=read owner=oclocal://ide/@C08AD7DA9E4ECCED574DE925D2F368B5805A23CF
-[C-LOOKUP] query=7afbeceb-54a4-4b0a-9ff3-ecc656a2c4d5 attempt=1 hop=0 event=complete values=1
+oc > [C-LOOKUP] query=f083b8d4-c09e-4222-9af8-79eae83162fe attempt=0 hop=0 event=begin key="[Key: book:7]" hash=A5FD504C20F750E216241DE8A9CB2F66DE8056CE origin=oclocal://ide/@C08AD7DA9E4ECCED574DE925D2F368B5805A23CF
+[C-LOOKUP] query=f083b8d4-c09e-4222-9af8-79eae83162fe attempt=1 hop=0 event=visit current=oclocal://ide/@C08AD7DA9E4ECCED574DE925D2F368B5805A23CF target=A5FD504C20F750E216241DE8A9CB2F66DE8056CE
+[C-LOOKUP] query=f083b8d4-c09e-4222-9af8-79eae83162fe attempt=1 hop=0 event=resolve owner=oclocal://ide/@C08AD7DA9E4ECCED574DE925D2F368B5805A23CF reason=NO_SUCCESSOR
+[C-LOOKUP] query=f083b8d4-c09e-4222-9af8-79eae83162fe attempt=1 hop=0 event=read owner=oclocal://ide/@C08AD7DA9E4ECCED574DE925D2F368B5805A23CF
+[C-LOOKUP] query=f083b8d4-c09e-4222-9af8-79eae83162fe attempt=1 hop=0 event=complete values=1
 Values associated with key 'book:7': 
 distributed 
 Values retrieved from node 'ide'
 oc > Value 'distributed' with key 'book:7' removed successfully from node 'ide'.
+oc > [C-LOOKUP] query=ffe50aac-b930-46d0-b972-ea12ec96b388 attempt=0 hop=0 event=begin key="[Key: book:7]" hash=A5FD504C20F750E216241DE8A9CB2F66DE8056CE origin=oclocal://ide/@C08AD7DA9E4ECCED574DE925D2F368B5805A23CF
+[C-LOOKUP] query=ffe50aac-b930-46d0-b972-ea12ec96b388 attempt=1 hop=0 event=visit current=oclocal://ide/@C08AD7DA9E4ECCED574DE925D2F368B5805A23CF target=A5FD504C20F750E216241DE8A9CB2F66DE8056CE
+[C-LOOKUP] query=ffe50aac-b930-46d0-b972-ea12ec96b388 attempt=1 hop=0 event=resolve owner=oclocal://ide/@C08AD7DA9E4ECCED574DE925D2F368B5805A23CF reason=NO_SUCCESSOR
+[C-LOOKUP] query=ffe50aac-b930-46d0-b972-ea12ec96b388 attempt=1 hop=0 event=read owner=oclocal://ide/@C08AD7DA9E4ECCED574DE925D2F368B5805A23CF
+[C-LOOKUP] query=ffe50aac-b930-46d0-b972-ea12ec96b388 attempt=1 hop=0 event=complete values=0
+Values associated with key 'book:7': 
+
+Values retrieved from node 'ide'
 oc > Node with name oclocal://ide/ left.
 oc > Exiting oc...
 Do you really want to shutdown? Bye, bye!

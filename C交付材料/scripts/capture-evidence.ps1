@@ -1,127 +1,116 @@
-# PowerShell 7 on Windows, STA. Capture log replay panels off-screen.
+# PowerShell 7 on Windows, STA. Render excerpts from the OpenChord logs.
 param(
     [string] $Results = (Join-Path $PSScriptRoot '../results'),
-    [string] $Output = (Join-Path $PSScriptRoot '../screenshots')
+    [string] $Output = (Join-Path $PSScriptRoot '../screenshots'),
+    [switch] $LiveConsole
 )
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName WindowsBase, PresentationCore, PresentationFramework
 [void] [IO.Directory]::CreateDirectory($Output)
 
-function New-TextBlock {
-    param([string] $Value, [double] $Size, [string] $Color, [string] $Font = 'Microsoft YaHei UI')
-    $block = [Windows.Controls.TextBlock]::new()
-    $block.Text = $Value
-    $block.FontFamily = [Windows.Media.FontFamily]::new($Font)
-    $block.FontSize = $Size
-    $block.Foreground = [Windows.Media.BrushConverter]::new().ConvertFromString($Color)
-    $block.TextWrapping = [Windows.TextWrapping]::Wrap
-    $block
-}
-
-function Add-Text {
-    param($Parent, [string] $Value, [double] $Size, [string] $Color, [int] $Space,
-        [switch] $Bold, [string] $Font = 'Microsoft YaHei UI')
-    $block = New-TextBlock $Value $Size $Color $Font
-    $block.Margin = [Windows.Thickness]::new(0,0,0,$Space)
-    if ($Bold) { $block.FontWeight = [Windows.FontWeights]::SemiBold }
-    [void] $Parent.Children.Add($block)
-}
-
-function New-Card {
-    param([string] $Title, [string] $Source, [string] $Body)
-    $panel = [Windows.Controls.StackPanel]::new()
-    Add-Text $panel $Title 18 '#101C35' 5 -Bold
-    Add-Text $panel $Source 13 '#4C5C70' 10
-    Add-Text $panel $Body 13 '#14253C' 0 -Font 'Consolas'
-    $card = [Windows.Controls.Border]::new()
-    $card.Background = [Windows.Media.Brushes]::White
-    $card.BorderBrush = [Windows.Media.BrushConverter]::new().ConvertFromString('#D1DBE8')
-    $card.BorderThickness = [Windows.Thickness]::new(1)
-    $card.Padding = [Windows.Thickness]::new(18,14,18,16)
-    $card.Child = $panel
-    $card
-}
-
-function Get-EvidenceLines {
-    param([string] $File, [string] $Pattern, [int] $EndLine = [int]::MaxValue)
-    $rows = @(Select-String -LiteralPath (Join-Path $Results $File) -Pattern $Pattern |
-        Where-Object { $_.LineNumber -le $EndLine })
-    if ($rows.Count -eq 0) { throw "No matching output in $File" }
-    ($rows | ForEach-Object { '{0,3}  {1}' -f $_.LineNumber, $_.Line }) -join [Environment]::NewLine
-}
-
-function Save-Panel {
-    param([string] $File, [string] $Title, [string] $Context, [string] $Finding,
-        $Before, $After, [switch] $Stacked)
-    $page = [Windows.Controls.StackPanel]::new()
-    Add-Text $page '实验三 OpenChord   运行日志回放' 14 '#345C85' 8 -Bold
-    Add-Text $page $Title 31 '#101C35' 8 -Bold
-    Add-Text $page $Context 16 '#4C5C70' 15
-    if ($Stacked) {
-        $Before.Margin = [Windows.Thickness]::new(0,0,0,12)
-        [void] $page.Children.Add($Before)
-        [void] $page.Children.Add($After)
-    } else {
-        $columns = [Windows.Controls.Grid]::new()
-        foreach ($ratio in @(0.43,0.57)) {
-            $definition = [Windows.Controls.ColumnDefinition]::new()
-            $definition.Width = [Windows.GridLength]::new($ratio,[Windows.GridUnitType]::Star)
-            [void] $columns.ColumnDefinitions.Add($definition)
-        }
-        $Before.Margin = [Windows.Thickness]::new(0,0,12,0)
-        [Windows.Controls.Grid]::SetColumn($After,1)
-        [void] $columns.Children.Add($Before)
-        [void] $columns.Children.Add($After)
-        [void] $page.Children.Add($columns)
+function Get-LogExcerpt {
+    param([string] $File, [string] $Pattern, [string] $Until)
+    $lines = foreach ($line in Get-Content -LiteralPath (Join-Path $Results $File)) {
+        if ($line -match $Pattern) { $line.TrimEnd() }
+        if ($Until -and $line -match $Until) { break }
     }
-    Add-Text $page ([Environment]::NewLine + $Finding) 16 '#214869' 0
+    if (-not $lines) { throw "No matching output in $File" }
+    $lines
+}
 
-    $window = [Windows.Controls.Border]::new()
-    $window.Background = [Windows.Media.BrushConverter]::new().ConvertFromString('#EEF3F9')
-    $window.Padding = [Windows.Thickness]::new(32,24,32,24)
-    $window.Child = $page
-    $width = 1600
-    $window.Measure([Windows.Size]::new($width,[double]::PositiveInfinity))
-    $height = [Math]::Ceiling($window.DesiredSize.Height)
-    $window.Arrange([Windows.Rect]::new(0,0,$width,$height))
-    $window.UpdateLayout()
-    $screen = [Windows.Media.Imaging.RenderTargetBitmap]::new(
-        $width,$height,96,96,[Windows.Media.PixelFormats]::Pbgra32)
-    $screen.Render($window)
+function Format-LogExcerpt {
+    param([string[]] $Lines)
+    foreach ($line in $Lines) {
+        # Keep a single query ID and key hash. Full node IDs remain in the logs.
+        if ($line -match '^(.*\[C-LOOKUP\] query=\S+) attempt=\d+ (hop=.+)$') {
+            $request = $Matches[1]
+            $event = $Matches[2]
+            if ($event -match 'event=begin ') {
+                $request
+                $event -replace ' origin=.*$', ''
+                continue
+            }
+            $event = $event -replace '@[0-9A-F]{40}', '' -replace ' target=[0-9A-F]{40}', ''
+            $event -replace ' (source|finger)=', ([Environment]::NewLine + '      $1=')
+        } elseif ($line -match '^(\[C-PRED\]).* (ping=.+)$') {
+            "$($Matches[1]) $($Matches[2])"
+        } else {
+            $line
+        }
+    }
+}
+
+function Save-LogImage {
+    param([string] $File, [string[]] $Original, [string[]] $Changed)
+    $page = [Windows.Controls.StackPanel]::new()
+    $page.Background = [Windows.Media.Brushes]::White
+    [Windows.Media.TextOptions]::SetTextRenderingMode($page, [Windows.Media.TextRenderingMode]::Grayscale)
+    foreach ($label in @('原版', 'C 版')) {
+        $heading = [Windows.Controls.TextBlock]::new()
+        $heading.Text = $label
+        $heading.FontFamily = [Windows.Media.FontFamily]::new('Microsoft YaHei UI')
+        $heading.FontWeight = [Windows.FontWeights]::SemiBold
+        $heading.FontSize = 18
+        $heading.Foreground = [Windows.Media.Brushes]::Black
+        $heading.Margin = [Windows.Thickness]::new(20,14,20,5)
+        [void] $page.Children.Add($heading)
+
+        $lines = if ($label -eq '原版') { $Original } else { $Changed }
+        $text = [Windows.Controls.TextBlock]::new()
+        $text.Text = (Format-LogExcerpt $lines) -join [Environment]::NewLine
+        $text.FontFamily = [Windows.Media.FontFamily]::new('Consolas')
+        $text.Foreground = [Windows.Media.Brushes]::Black
+        $text.FontSize = 18
+        $text.LineHeight = 24
+        $text.Margin = [Windows.Thickness]::new(20,0,20,9)
+        [void] $page.Children.Add($text)
+    }
+
+    # Size the white background to the text instead of wrapping IDs and hashes.
+    $page.Measure([Windows.Size]::new([double]::PositiveInfinity, [double]::PositiveInfinity))
+    $width = [Math]::Ceiling($page.DesiredSize.Width)
+    $height = [Math]::Ceiling($page.DesiredSize.Height)
+    $page.Arrange([Windows.Rect]::new(0,0,$width,$height))
+    $page.UpdateLayout()
+    $image = [Windows.Media.Imaging.RenderTargetBitmap]::new(
+        2*$width,2*$height,192,192,[Windows.Media.PixelFormats]::Pbgra32)
+    $image.Render($page)
     $encoder = [Windows.Media.Imaging.PngBitmapEncoder]::new()
-    $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($screen))
+    $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($image))
     $stream = [IO.File]::Create((Join-Path $Output $File))
     try { $encoder.Save($stream) } finally { $stream.Dispose() }
 }
 
-$original = 'original-route-oclocal-1.log'
+# Capture the first read during the interactive demo or from its saved logs.
+if ($LiveConsole -or ((Test-Path -LiteralPath (Join-Path $Results 'original-console.log')) -and
+                      (Test-Path -LiteralPath (Join-Path $Results 'c-console.log')))) {
+    $end = "Values retrieved from node 'n1'"
+    $pattern = "inserted successfully|Values associated|^distributed|$end|\[C-LOOKUP\]"
+    $before = Get-LogExcerpt 'original-console.log' $pattern $end
+    $after = Get-LogExcerpt 'c-console.log' "^Node n\d with id|$pattern" $end
+    if ($before[-1] -notmatch $end -or $after[-1] -notmatch $end) {
+        throw 'The first console read has not finished.'
+    }
+    Save-LogImage 'console.png' $before $after
+}
+if ($LiveConsole) { return }
+
 $changed = 'c-route-oclocal-1.log'
-$begin = Select-String -LiteralPath (Join-Path $Results $changed) -Pattern 'event=begin key="\[Key: book:7\]"' |
+$begin = Select-String -LiteralPath (Join-Path $Results $changed) -SimpleMatch 'event=begin key="[Key: book:7]"' |
     Select-Object -First 1
-$query = [regex]::Match($begin.Line,'query=([^ ]+)').Groups[1].Value
-$before = New-Card '原版查询' $original (Get-EvidenceLines $original 'INPUT retrieve key=book:7|PASS cross-node lookup')
-$after = New-Card 'C 版逐跳查询' $changed (Get-EvidenceLines $changed "query=$query |PASS cross-node lookup")
-$scenario = 'oclocal 四节点   ID 首字节 20、60、A0、E0   后继列表容量 2'
-$finding = 'A 转发给 C，C 依据 (A0…, E0…] 定位到 D，入口从 D 读取 distributed。左侧数字为原始日志行号。'
-Save-Panel 'lookup.png' '从节点 A 查询 book:7' $scenario $finding $before $after -Stacked
+if ($begin.Line -notmatch 'query=(\S+)') { throw "Missing query ID in $changed" }
+$query = $Matches[1]
+$before = Get-LogExcerpt 'original-route-oclocal-1.log' 'INPUT retrieve key=book:7|PASS cross-node lookup'
+$after = Get-LogExcerpt $changed "query=$query |PASS cross-node lookup"
+Save-LogImage 'lookup.png' $before $after
 
-$original = 'original-transient-1.log'
-$changed = 'c-transient-1.log'
-$before = New-Card '原版 单次失败触发移除' $original (Get-EvidenceLines $original 'PROBE transient|EVENT reattach|RESULT case=transient')
-$endLine = (Select-String -LiteralPath (Join-Path $Results $changed) -SimpleMatch 'RESULT case=transient').LineNumber
-$rows = Get-EvidenceLines $changed 'action=(keep streak=[12]|reset streak=2) threshold=3|RESULT case=transient' $endLine
-$after = New-Card 'C 版 连续失败三次触发移除' $changed $rows
-$scenario = 'oclocal   目标端点在线   人工驱动六轮   注入序列 FAIL、FAIL、OK、FAIL、FAIL、OK'
-$finding = '原版在每组第一次失败时清除引用。C 版两次将连续失败数从 2 清零，六轮均保留前驱。'
-Save-Panel 'transient.png' '前驱短暂失联与恢复' $scenario $finding $before $after
+$end = 'RESULT case=transient'
+$before = Get-LogExcerpt 'original-transient-1.log' "PROBE transient|EVENT reattach|$end" $end
+$after = Get-LogExcerpt 'c-transient-1.log' "action=(keep streak=[12]|reset streak=2) threshold=3|$end" $end
+Save-LogImage 'transient.png' $before $after
 
-$original = 'original-crash-1.log'
-$changed = 'c-crash-1.log'
-$rows = Get-EvidenceLines $original 'EVENT crash|scheduled detector removed|RESULT case=crash|returned \[after-rejoin\]|RESULT case=rejoin'
-$before = New-Card '原版 单次失败触发移除' $original $rows
-$rows = Get-EvidenceLines $changed 'EVENT crash|ping=failed action=|RESULT case=crash|returned \[after-rejoin\]|RESULT case=rejoin'
-$after = New-Card 'C 版 连续失败三次触发移除' $changed $rows
-$scenario = 'oclocal 双节点   调度检查间隔 1 秒   判定结果取自第一轮   目标端点实际执行 crash()'
-$finding = '两版都清除崩溃前驱。重新加入后，两版都查到新写入的 after-rejoin。'
-Save-Panel 'crash-rejoin.png' '节点崩溃检测与重新加入' $scenario $finding $before $after
+$pattern = 'EVENT crash|ping=failed action=|RESULT case=crash|returned \[after-rejoin\]|RESULT case=rejoin'
+$before = Get-LogExcerpt 'original-crash-1.log' $pattern
+$after = Get-LogExcerpt 'c-crash-1.log' $pattern
+Save-LogImage 'crash-rejoin.png' $before $after

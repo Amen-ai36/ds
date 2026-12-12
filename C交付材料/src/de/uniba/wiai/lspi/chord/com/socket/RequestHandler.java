@@ -306,13 +306,13 @@ final class RequestHandler extends Thread implements EndpointStateListener {
 		}
 		switch (methodType) {
 		case MethodConstants.FIND_SUCCESSOR: {
-		LookupTrace trace = null;
-		if (parameters.length == 4 && parameters[1] instanceof UUID
-				&& parameters[2] instanceof Integer && parameters[3] instanceof Integer) {
-			trace = LookupTrace.received((UUID) parameters[1],
-					(Integer) parameters[2], (Integer) parameters[3]);
-		}
-		Node chordNode = this.node.findSuccessor((ID) parameters[0], trace);
+			LookupTrace trace = null;
+			if (parameters.length == 4 && parameters[1] instanceof UUID
+					&& parameters[2] instanceof Integer && parameters[3] instanceof Integer) {
+				trace = LookupTrace.received((UUID) parameters[1],
+						(Integer) parameters[2], (Integer) parameters[3]);
+			}
+			Node chordNode = this.node.findSuccessor((ID) parameters[0], trace);
 			result = new RemoteNodeInfo(chordNode.getNodeURL(), chordNode.getNodeID());
 			break;
 		}

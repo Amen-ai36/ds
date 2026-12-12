@@ -1,29 +1,29 @@
 [  0.000s] RUN case=crash variant=c
 [main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - Configuring log4j with 'log4j.properties'.
 [main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - log4j configured with 'log4j.properties'.
-[  0.052s] NODE url=oclocal://crash-observer/ id=2000000000000000000000000000000000000000
-[  0.056s] NODE url=oclocal://crash-peer/ id=E000000000000000000000000000000000000000
-[  0.057s] PASS observer predecessor is the crash target
+[  0.051s] NODE url=oclocal://crash-observer/ id=2000000000000000000000000000000000000000
+[  0.055s] NODE url=oclocal://crash-peer/ id=E000000000000000000000000000000000000000
+[  0.055s] PASS observer predecessor is the crash target
 [  1.062s] PASS scheduled healthy ping reached peer
-[C-PRED] observer=oclocal://crash-observer/ predecessor=oclocal://crash-peer/@E000000000000000000000000000000000000000 generation=1 ping=ok action=reset streak=0 threshold=3
 [  1.062s] EVENT crash peer=oclocal://crash-peer/ via ThreadEndpoint.crash
+[C-PRED] observer=oclocal://crash-observer/ predecessor=oclocal://crash-peer/@E000000000000000000000000000000000000000 generation=1 ping=ok action=reset streak=0 threshold=3
 [C-PRED] observer=oclocal://crash-peer/ predecessor=oclocal://crash-observer/@2000000000000000000000000000000000000000 generation=1 ping=ok action=reset streak=0 threshold=3
 [C-PRED] observer=oclocal://crash-observer/ predecessor=oclocal://crash-peer/@E000000000000000000000000000000000000000 generation=1 ping=failed action=keep streak=1 threshold=3
 [C-PRED] observer=oclocal://crash-observer/ predecessor=oclocal://crash-peer/@E000000000000000000000000000000000000000 generation=1 ping=failed action=keep streak=2 threshold=3
 [C-PRED] observer=oclocal://crash-observer/ predecessor=oclocal://crash-peer/@E000000000000000000000000000000000000000 generation=1 ping=failed action=remove streak=3 threshold=3
-[  4.095s] PASS scheduled detector removed crashed predecessor
-[  4.096s] PASS removal respects threshold lower bound
-[  4.098s] PASS dead peer removed from successor list
-[  4.099s] RESULT case=crash threshold=3 elapsed_ms=3032
-[  4.100s] NODE url=oclocal://crash-peer/ id=E000000000000000000000000000000000000000
+[  4.114s] PASS scheduled detector removed crashed predecessor
+[  4.115s] PASS removal respects threshold lower bound
+[  4.116s] PASS dead peer removed from successor list
+[  4.116s] RESULT case=crash threshold=3 elapsed_ms=3052
+[  4.118s] NODE url=oclocal://crash-peer/ id=E000000000000000000000000000000000000000
 [C-PRED] observer=oclocal://crash-observer/ predecessor=oclocal://crash-peer/@E000000000000000000000000000000000000000 generation=3 ping=ok action=reset streak=0 threshold=3
-[  5.094s] PASS scheduled ping reached rejoined peer
-[  5.094s] PASS same URL and ID restored as predecessor
+[  5.116s] PASS scheduled ping reached rejoined peer
+[  5.116s] PASS same URL and ID restored as predecessor
 [C-PRED] observer=oclocal://crash-peer/ predecessor=oclocal://crash-observer/@2000000000000000000000000000000000000000 generation=1 ping=ok action=reset streak=0 threshold=3
-[C-LOOKUP] query=35d4dc7b-453a-4fb8-ac5e-457693a5ea45 attempt=0 hop=0 event=begin key="[Key: book:7]" hash=A5FD504C20F750E216241DE8A9CB2F66DE8056CE origin=oclocal://crash-observer/@2000000000000000000000000000000000000000
-[C-LOOKUP] query=35d4dc7b-453a-4fb8-ac5e-457693a5ea45 attempt=1 hop=0 event=visit current=oclocal://crash-observer/@2000000000000000000000000000000000000000 target=A5FD504C20F750E216241DE8A9CB2F66DE8056CE
-[C-LOOKUP] query=35d4dc7b-453a-4fb8-ac5e-457693a5ea45 attempt=1 hop=0 event=resolve owner=oclocal://crash-peer/@E000000000000000000000000000000000000000 reason=TARGET_IN_(CURRENT,SUCCESSOR]
-[C-LOOKUP] query=35d4dc7b-453a-4fb8-ac5e-457693a5ea45 attempt=1 hop=0 event=read owner=oclocal://crash-peer/@E000000000000000000000000000000000000000
-[C-LOOKUP] query=35d4dc7b-453a-4fb8-ac5e-457693a5ea45 attempt=1 hop=0 event=complete values=1
-[  5.170s] PASS lookup returned [after-rejoin]
-[  5.171s] RESULT case=rejoin status=PASS
+[C-LOOKUP] query=cf63eba5-1c74-4736-ada9-422c2c400849 attempt=0 hop=0 event=begin key="[Key: book:7]" hash=A5FD504C20F750E216241DE8A9CB2F66DE8056CE origin=oclocal://crash-observer/@2000000000000000000000000000000000000000
+[C-LOOKUP] query=cf63eba5-1c74-4736-ada9-422c2c400849 attempt=1 hop=0 event=visit current=oclocal://crash-observer/@2000000000000000000000000000000000000000 target=A5FD504C20F750E216241DE8A9CB2F66DE8056CE
+[C-LOOKUP] query=cf63eba5-1c74-4736-ada9-422c2c400849 attempt=1 hop=0 event=resolve owner=oclocal://crash-peer/@E000000000000000000000000000000000000000 reason=TARGET_IN_(CURRENT,SUCCESSOR]
+[C-LOOKUP] query=cf63eba5-1c74-4736-ada9-422c2c400849 attempt=1 hop=0 event=read owner=oclocal://crash-peer/@E000000000000000000000000000000000000000
+[C-LOOKUP] query=cf63eba5-1c74-4736-ada9-422c2c400849 attempt=1 hop=0 event=complete values=1
+[  5.193s] PASS lookup returned [after-rejoin]
+[  5.193s] RESULT case=rejoin status=PASS

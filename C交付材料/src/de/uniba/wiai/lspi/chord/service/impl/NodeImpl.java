@@ -231,6 +231,17 @@ public final class NodeImpl extends Node {
 		return;
 	}
 
+	// A join can move a key to our predecessor after findSuccessor returns.
+	// The ownership interval is (predecessor, self], but isInInterval is open.
+	private Node forwardingPredecessor(ID key) {
+		Node predecessor = this.references.getPredecessor();
+		if (predecessor == null || key.equals(this.nodeID)
+				|| key.isInInterval(predecessor.getNodeID(), this.nodeID)) {
+			return null;
+		}
+		return predecessor;
+	}
+
 	/**
 	 * {@inheritDoc}
 	 */
@@ -241,11 +252,8 @@ public final class NodeImpl extends Node {
 					+ " at node " + this.nodeID);
 		}
 
-		// Possible, but rare situation: a new node has joined which now is
-		// responsible for the id!
-		Node predecessor = this.references.getPredecessor();
-		if (predecessor != null
-				&& !toInsert.getId().isInInterval(predecessor.getNodeID(), this.nodeID)) {
+		Node predecessor = forwardingPredecessor(toInsert.getId());
+		if (predecessor != null) {
 			predecessor.insertEntry(toInsert);
 			return;
 		}
@@ -293,13 +301,9 @@ public final class NodeImpl extends Node {
 					+ " at node " + this.nodeID);
 		}
 
-		// Possible, but rare situation: a new node has joined which now is
-		// responsible for the id!
-		if (this.references.getPredecessor() != null
-				&& !entryToRemove.getId().isInInterval(
-						this.references.getPredecessor().getNodeID(),
-						this.nodeID)) {
-			this.references.getPredecessor().removeEntry(entryToRemove);
+		Node predecessor = forwardingPredecessor(entryToRemove.getId());
+		if (predecessor != null) {
+			predecessor.removeEntry(entryToRemove);
 			return;
 		}
 
@@ -376,17 +380,9 @@ public final class NodeImpl extends Node {
 	public final Set<Entry> retrieveEntries(ID id)
 			throws CommunicationException {
 
-		// Possible, but rare situation: a new node has joined which now is
-		// responsible for the id!
-		if (this.references.getPredecessor() != null
-				&& !id.isInInterval(this.references.getPredecessor()
-						.getNodeID(), this.nodeID)) {
-			this.logger.fatal("The rare situation has occured at time "
-					+ System.currentTimeMillis() + ", id to look up=" + id
-					+ ", id of local node=" + this.nodeID
-					+ ", id of predecessor="
-					+ this.references.getPredecessor().getNodeID());
-			return this.references.getPredecessor().retrieveEntries(id);
+		Node predecessor = forwardingPredecessor(id);
+		if (predecessor != null) {
+			return predecessor.retrieveEntries(id);
 		}
 
 		// return entries from local repository

@@ -2,3 +2,4 @@
 注: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
 注: 某些输入文件使用了未经检查或不安全的操作。
 注: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+PASS variant=bc java_files=101 source_sha256=07a956c0466854d98168fe1195249ebd2a93a31455e2215759fc0a9b77904186

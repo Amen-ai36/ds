@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import hashlib
 import os
 import re
 import shutil
@@ -17,10 +18,12 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 B = ROOT.parent / "B交付材料"
 PROJECT = B / "openchord"
-IMPL = Path("de/uniba/wiai/lspi/chord/service/impl")
 LOG4J = ROOT / "lib" / "log4j.jar"
 MAIN = "de.uniba.wiai.lspi.chord.console.Main"
 EXPERIMENT = "de.uniba.wiai.lspi.chord.service.impl.CExperiment"
+# Digest of all 99 Java sources in the course's OpenChord reference release.
+ORIGINAL_SHA256 = "24286350327dd2e561a03af0e5f1b5542d803fe0acfd429a98e78230cf54d69e"
+
 
 def tool(name):
     executable = name + (".exe" if os.name == "nt" else "")
@@ -49,24 +52,32 @@ def capture(command, logfile, cwd, timeout=60):
     return proc.stdout.decode("utf-8", errors="replace")
 
 
+def source_digest(source):
+    digest = hashlib.sha256()
+    for path in sorted(source.rglob("*.java"), key=lambda p: p.relative_to(source).as_posix()):
+        digest.update(path.relative_to(source).as_posix().encode("utf-8") + b"\0")
+        digest.update(path.read_bytes().replace(b"\r\n", b"\n") + b"\0")
+    return digest.hexdigest()
+
+
 def source_directory(variant, directory):
     if variant == "c":
         return ROOT / "src"
-    if not PROJECT.is_dir():
-        raise RuntimeError("The before/after and B+C suites require the sibling B交付材料 folder.")
+    if variant == "bc" and not PROJECT.is_dir():
+        raise RuntimeError("B+C requires the sibling B交付材料 folder. Use --suite local for original vs C.")
     source = directory / "src"
-    shutil.copytree(PROJECT / "src", source)
+    shutil.copytree((PROJECT if variant == "bc" else ROOT) / "src", source)
+    command = ["git", "apply", "--ignore-space-change", "--whitespace=nowarn"]
     if variant == "original":
-        shutil.copy2(B / "baseline" / "ChordImpl.java", source / IMPL / "ChordImpl.java")
-        (source / IMPL / "BParameters.java").unlink()
-    else:
-        result = subprocess.run(
-            ["git", "apply", "--ignore-space-change", "--whitespace=nowarn", str(ROOT / "changes.patch")],
-            cwd=directory, capture_output=True, check=False,
-            env={**os.environ, "GIT_CEILING_DIRECTORIES": str(directory.parent)},
-        )
-        if result.returncode:
-            raise RuntimeError(result.stderr.decode("utf-8", errors="replace"))
+        command.append("--reverse")
+    result = subprocess.run(
+        command + [str(ROOT / "changes.patch")], cwd=directory, capture_output=True, check=False,
+        env={**os.environ, "GIT_CEILING_DIRECTORIES": str(directory.parent)},
+    )
+    if result.returncode:
+        raise RuntimeError(result.stderr.decode("utf-8", errors="replace"))
+    if variant == "original" and source_digest(source) != ORIGINAL_SHA256:
+        raise AssertionError("Reversing changes.patch did not recover the course's 99 original Java files")
     return source
 
 
@@ -89,7 +100,7 @@ def build(variant, working, logs):
     source = source_directory(variant, directory)
     classes = directory / "classes"
     javac(directory, source.rglob("*.java"), str(LOG4J), classes, logs / f"build-{variant}.log")
-    config_directory = (ROOT if variant == "c" else PROJECT) / "config"
+    config_directory = (PROJECT if variant == "bc" else ROOT) / "config"
     for config in config_directory.glob("*.properties"):
         shutil.copy2(config, classes)
     jar = working / f"openchord-{variant}.jar"
@@ -104,6 +115,11 @@ def build(variant, working, logs):
         tests += list((B / "experiments").rglob("BExperiment.java"))
     javac(directory, tests, os.pathsep.join(map(str, [jar, LOG4J])), test_classes,
           logs / f"build-tests-{variant}.log")
+    with (logs / f"build-{variant}.log").open("a", encoding="utf-8") as report:
+        report.write(f"PASS variant={variant} java_files={len(list(source.rglob('*.java')))} "
+                     f"source_sha256={source_digest(source)}\n")
+    with (logs / f"build-tests-{variant}.log").open("a", encoding="utf-8") as report:
+        report.write(f"PASS test_sources={len(tests)} classes={len(list(test_classes.rglob('*.class')))}\n")
     return jar, test_classes
 
 
@@ -135,11 +151,17 @@ def run_case(variant, artifact, logs, case, run=1, trace=True):
     log = logs / (name + ".log")
     command = java_command(artifact, flags) + [EXPERIMENT, case, variant]
     result = capture(command, log, logs, timeout=45)
+    if case == "boundary":
+        status = "STACK_OVERFLOW" if variant == "original" else "PASS"
+        if f"RESULT case=exact_owner status={status}" not in result:
+            raise AssertionError(f"Unexpected inclusive upper bound result. See {log}")
+        if variant != "original" and "reason=TARGET_EQUALS_CURRENT" not in result:
+            raise AssertionError("Exact owner lookup did not resolve locally")
     return name, result
 
 
-def await_network_log(process, logfile, marker, offset=0):
-    deadline = time.monotonic() + 12
+def await_network_log(process, logfile, marker, offset=0, timeout=12):
+    deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         with logfile.open("rb") as stream:
             stream.seek(offset)
@@ -214,20 +236,33 @@ def lookup_evidence(log, traced):
     query = re.search(r"query=([^ ]+)", begin).group(1)
     events = [line for line in lines if f"query={query} " in line]
     target = "A5FD504C20F750E216241DE8A9CB2F66DE8056CE"
-    required = (
-        "hash=" + target, "hop=0 event=visit", "event=forward", "hop=1 event=visit",
-        "reason=TARGET_IN_(CURRENT,SUCCESSOR]", "event=read", "event=complete values=1",
-    )
+    required = ("hash=" + target, "hop=0 event=visit current=", "hop=1 event=visit current=",
+                "source=successor_list reason=CLOSEST_PRECEDING", "finger=", "successors=",
+                "predecessor=", "reason=TARGET_IN_(CURRENT,SUCCESSOR]", "event=complete values=1")
     for token in required:
         if not any(token in event for event in events):
             raise AssertionError(f"Missing lookup evidence: {token}")
-    reads = [event for event in events if "event=read owner=" in event]
-    if len(reads) != 1 or not reads[0].endswith("@" + "E0" + "00" * 19):
-        raise AssertionError("book:7 was not first read from the expected owner")
+    for step, first_byte in (("hop=0 event=visit current", "20"), ("event=forward next", "A0"),
+                             ("hop=1 event=visit current", "A0"), ("event=resolve owner", "E0"),
+                             ("event=read owner", "E0")):
+        matches = [line.split(step + "=")[1].split()[0] for line in events if step + "=" in line]
+        if len(matches) != 1 or not matches[0].endswith("@" + first_byte + "00" * 19):
+            raise AssertionError(f"Unexpected node for {step}: {matches}")
+    if "EVENT crash routing peer" in log:
+        recovery = log.split("EVENT crash routing peer", 1)[1]
+        retry = next(line for line in recovery.splitlines() if "event=route_retry failed=" in line)
+        retry_query = re.search(r"query=([^ ]+)", retry).group(1)
+        if retry_query == query or not any(f"query={retry_query} " in line and
+                                            "event=complete values=1" in line for line in lines):
+            raise AssertionError("Failed forward and recovery must share the second lookup's query ID")
 
 
 def detection_evidence(variant, case, result):
     lines = [line for line in result.splitlines() if line.startswith("[C-PRED]")]
+    if case == "transient" and "case=healthy ticks=3 evictions=0 reattachments=0" not in result:
+        raise AssertionError("Healthy predecessor was not retained for three probes")
+    if case == "crash" and "case=rejoin status=PASS" not in result:
+        raise AssertionError("Missing recovery read after rejoin")
     if variant == "original":
         if case == "transient" and "case=transient ticks=6 evictions=2 reattachments=2" not in result:
             raise AssertionError("Expected two false evictions and two reattachments on the baseline")
@@ -291,6 +326,7 @@ def main():
                 if variant == "bc" and "successor_capacity=3" not in route_result[1]:
                     raise AssertionError("Member B's successors-3 profile was not active")
                 outcomes.append(route_result)
+                outcomes.append(run_case(variant, artifact, logs, "boundary"))
                 transient_result = run_case(variant, artifact, logs, "transient")
                 detection_evidence(variant, "transient", transient_result[1])
                 outcomes.append(transient_result)
@@ -306,11 +342,16 @@ def main():
                 lookup_evidence(off[1], False)
                 outcomes.append(off)
             if variant == "bc":
-                # B's basic fixture has a 30 s crash observation window.
-                command = java_command(artifact, ["-Dlab.b.profile=predecessor-fast"]) + [
-                    "de.uniba.wiai.lspi.chord.service.impl.BExperiment", "basic",
-                ]
-                capture(command, logs / "bc-b-basic.log", logs, timeout=130)
+                # Run both profiles against B's unchanged 30 s observation window.
+                for profile, filename in (("baseline", "bc-b-basic-default.log"),
+                                          ("predecessor-fast", "bc-b-basic.log")):
+                    command = java_command(artifact, ["-Dlab.b.profile=" + profile]) + [
+                        "de.uniba.wiai.lspi.chord.service.impl.BExperiment", "basic",
+                    ]
+                    basic = capture(command, logs / filename, logs, timeout=150)
+                    if (f"profile={profile}" not in basic or "METRIC checks_passed=32" not in basic
+                            or "RESULT PASS" not in basic):
+                        raise AssertionError(f"B+C {profile} did not pass all 32 checks")
             if args.jar_dir:
                 args.jar_dir.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(artifact[0], args.jar_dir)

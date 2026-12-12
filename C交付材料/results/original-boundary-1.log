@@ -1,0 +1,11 @@
+[  0.000s] RUN case=boundary variant=original
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - Configuring log4j with 'log4j.properties'.
+[main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - log4j configured with 'log4j.properties'.
+[  0.057s] NODE url=oclocal://boundary-a/ id=2000000000000000000000000000000000000000
+[  0.061s] NODE url=oclocal://boundary-owner/ id=0F399551F469E80D659679FFAB44C7F559775CC1
+[  0.063s] PASS ring successor oclocal://boundary-a/ -> oclocal://boundary-owner/
+[  0.063s] PASS ring successor oclocal://boundary-owner/ -> oclocal://boundary-a/
+[  0.063s] PASS routing selects the node whose ID equals the key hash
+[  0.071s] java.lang.StackOverflowError at de.uniba.wiai.lspi.chord.service.impl.NodeImpl.insertEntry(NodeImpl.java:244)
+[  0.071s] java.lang.StackOverflowError at de.uniba.wiai.lspi.chord.service.impl.NodeImpl.insertEntry(NodeImpl.java:244)
+[  0.072s] RESULT case=exact_owner status=STACK_OVERFLOW

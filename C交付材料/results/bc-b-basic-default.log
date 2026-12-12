@@ -1,141 +1,141 @@
-[   0.008s] ENV java=17.0.20.1 profile=baseline
-[   0.019s] TRANSPORT oclocal: five logical nodes inside one JVM; not a multi-host network benchmark
-[   0.019s] FIXED node IDs=10,40,70,A0,D0 (first byte of 160-bit ID); keys=book:000..099
+[   0.005s] ENV java=17.0.20.1 profile=baseline
+[   0.015s] TRANSPORT oclocal: five logical nodes inside one JVM; not a multi-host network benchmark
+[   0.015s] FIXED node IDs=10,40,70,A0,D0 (first byte of 160-bit ID); keys=book:000..099
 [main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - Configuring log4j with 'log4j.properties'.
 [main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - log4j configured with 'log4j.properties'.
-[   0.078s] CREATE oclocal://bnode0/ ID=10 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
-[   0.084s] JOIN oclocal://bnode1/ ID=40 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
-[   0.086s] JOIN oclocal://bnode2/ ID=70 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
-[   0.088s] JOIN oclocal://bnode3/ ID=A0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
-[   0.091s] JOIN oclocal://bnode4/ ID=D0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
-[   0.092s] WAIT 36s for original maintenance tasks to stabilize all five nodes
-[  36.113s] INSERT entry=0 key=book:000 value=value:0
-[  36.114s] INSERT entry=1 key=book:001 value=value:1
-[  36.115s] INSERT entry=2 key=book:002 value=value:2
-[  36.115s] INSERT entry=3 key=book:003 value=value:3
-[  36.116s] INSERT entry=4 key=book:004 value=value:4
-[  36.116s] INSERT entry=0 key=book:005 value=value:5
-[  36.117s] INSERT entry=1 key=book:006 value=value:6
-[  36.121s] INSERT entry=2 key=book:007 value=value:7
-[  36.121s] INSERT entry=3 key=book:008 value=value:8
-[  36.122s] INSERT entry=4 key=book:009 value=value:9
-[  36.123s] INSERT entry=0 key=book:010 value=value:10
-[  36.123s] INSERT entry=1 key=book:011 value=value:11
-[  36.124s] INSERT entry=2 key=book:012 value=value:12
-[  36.124s] INSERT entry=3 key=book:013 value=value:13
-[  36.125s] INSERT entry=4 key=book:014 value=value:14
-[  36.125s] INSERT entry=0 key=book:015 value=value:15
-[  36.126s] INSERT entry=1 key=book:016 value=value:16
-[  36.126s] INSERT entry=2 key=book:017 value=value:17
-[  36.127s] INSERT entry=3 key=book:018 value=value:18
-[  36.127s] INSERT entry=4 key=book:019 value=value:19
-[  36.127s] INSERT entry=0 key=book:020 value=value:20
-[  36.128s] INSERT entry=1 key=book:021 value=value:21
-[  36.128s] INSERT entry=2 key=book:022 value=value:22
-[  36.129s] INSERT entry=3 key=book:023 value=value:23
-[  36.129s] INSERT entry=4 key=book:024 value=value:24
-[  36.130s] INSERT entry=0 key=book:025 value=value:25
-[  36.130s] INSERT entry=1 key=book:026 value=value:26
-[  36.131s] INSERT entry=2 key=book:027 value=value:27
-[  36.131s] INSERT entry=3 key=book:028 value=value:28
-[  36.131s] INSERT entry=4 key=book:029 value=value:29
-[  36.132s] INSERT entry=0 key=book:030 value=value:30
-[  36.132s] INSERT entry=1 key=book:031 value=value:31
-[  36.133s] INSERT entry=2 key=book:032 value=value:32
-[  36.133s] INSERT entry=3 key=book:033 value=value:33
-[  36.134s] INSERT entry=4 key=book:034 value=value:34
-[  36.134s] INSERT entry=0 key=book:035 value=value:35
-[  36.134s] INSERT entry=1 key=book:036 value=value:36
-[  36.135s] INSERT entry=2 key=book:037 value=value:37
-[  36.135s] INSERT entry=3 key=book:038 value=value:38
-[  36.136s] INSERT entry=4 key=book:039 value=value:39
-[  36.136s] INSERT entry=0 key=book:040 value=value:40
-[  36.136s] INSERT entry=1 key=book:041 value=value:41
-[  36.137s] INSERT entry=2 key=book:042 value=value:42
-[  36.137s] INSERT entry=3 key=book:043 value=value:43
-[  36.137s] INSERT entry=4 key=book:044 value=value:44
-[  36.137s] INSERT entry=0 key=book:045 value=value:45
-[  36.138s] INSERT entry=1 key=book:046 value=value:46
-[  36.138s] INSERT entry=2 key=book:047 value=value:47
-[  36.138s] INSERT entry=3 key=book:048 value=value:48
-[  36.138s] INSERT entry=4 key=book:049 value=value:49
-[  36.138s] INSERT entry=0 key=book:050 value=value:50
-[  36.139s] INSERT entry=1 key=book:051 value=value:51
-[  36.139s] INSERT entry=2 key=book:052 value=value:52
-[  36.139s] INSERT entry=3 key=book:053 value=value:53
-[  36.139s] INSERT entry=4 key=book:054 value=value:54
-[  36.140s] INSERT entry=0 key=book:055 value=value:55
-[  36.140s] INSERT entry=1 key=book:056 value=value:56
-[  36.141s] INSERT entry=2 key=book:057 value=value:57
-[  36.141s] INSERT entry=3 key=book:058 value=value:58
-[  36.141s] INSERT entry=4 key=book:059 value=value:59
-[  36.142s] INSERT entry=0 key=book:060 value=value:60
-[  36.142s] INSERT entry=1 key=book:061 value=value:61
-[  36.142s] INSERT entry=2 key=book:062 value=value:62
-[  36.143s] INSERT entry=3 key=book:063 value=value:63
-[  36.143s] INSERT entry=4 key=book:064 value=value:64
-[  36.143s] INSERT entry=0 key=book:065 value=value:65
-[  36.143s] INSERT entry=1 key=book:066 value=value:66
-[  36.144s] INSERT entry=2 key=book:067 value=value:67
-[  36.144s] INSERT entry=3 key=book:068 value=value:68
-[  36.144s] INSERT entry=4 key=book:069 value=value:69
-[  36.144s] INSERT entry=0 key=book:070 value=value:70
-[  36.145s] INSERT entry=1 key=book:071 value=value:71
-[  36.145s] INSERT entry=2 key=book:072 value=value:72
-[  36.145s] INSERT entry=3 key=book:073 value=value:73
-[  36.145s] INSERT entry=4 key=book:074 value=value:74
-[  36.145s] INSERT entry=0 key=book:075 value=value:75
-[  36.145s] INSERT entry=1 key=book:076 value=value:76
-[  36.146s] INSERT entry=2 key=book:077 value=value:77
-[  36.146s] INSERT entry=3 key=book:078 value=value:78
-[  36.146s] INSERT entry=4 key=book:079 value=value:79
-[  36.146s] INSERT entry=0 key=book:080 value=value:80
-[  36.147s] INSERT entry=1 key=book:081 value=value:81
-[  36.147s] INSERT entry=2 key=book:082 value=value:82
-[  36.147s] INSERT entry=3 key=book:083 value=value:83
-[  36.148s] INSERT entry=4 key=book:084 value=value:84
-[  36.148s] INSERT entry=0 key=book:085 value=value:85
-[  36.148s] INSERT entry=1 key=book:086 value=value:86
-[  36.149s] INSERT entry=2 key=book:087 value=value:87
-[  36.149s] INSERT entry=3 key=book:088 value=value:88
-[  36.149s] INSERT entry=4 key=book:089 value=value:89
-[  36.149s] INSERT entry=0 key=book:090 value=value:90
-[  36.150s] INSERT entry=1 key=book:091 value=value:91
-[  36.150s] INSERT entry=2 key=book:092 value=value:92
-[  36.150s] INSERT entry=3 key=book:093 value=value:93
-[  36.150s] INSERT entry=4 key=book:094 value=value:94
-[  36.151s] INSERT entry=0 key=book:095 value=value:95
-[  36.151s] INSERT entry=1 key=book:096 value=value:96
-[  36.151s] INSERT entry=2 key=book:097 value=value:97
-[  36.152s] INSERT entry=3 key=book:098 value=value:98
-[  36.152s] INSERT entry=4 key=book:099 value=value:99
+[   0.059s] CREATE oclocal://bnode0/ ID=10 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[   0.063s] JOIN oclocal://bnode1/ ID=40 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[   0.065s] JOIN oclocal://bnode2/ ID=70 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[   0.066s] JOIN oclocal://bnode3/ ID=A0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[   0.068s] JOIN oclocal://bnode4/ ID=D0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[   0.068s] WAIT 36s for original maintenance tasks to stabilize all five nodes
+[  36.085s] INSERT entry=0 key=book:000 value=value:0
+[  36.086s] INSERT entry=1 key=book:001 value=value:1
+[  36.086s] INSERT entry=2 key=book:002 value=value:2
+[  36.086s] INSERT entry=3 key=book:003 value=value:3
+[  36.087s] INSERT entry=4 key=book:004 value=value:4
+[  36.087s] INSERT entry=0 key=book:005 value=value:5
+[  36.091s] INSERT entry=1 key=book:006 value=value:6
+[  36.091s] INSERT entry=2 key=book:007 value=value:7
+[  36.092s] INSERT entry=3 key=book:008 value=value:8
+[  36.092s] INSERT entry=4 key=book:009 value=value:9
+[  36.093s] INSERT entry=0 key=book:010 value=value:10
+[  36.093s] INSERT entry=1 key=book:011 value=value:11
+[  36.093s] INSERT entry=2 key=book:012 value=value:12
+[  36.094s] INSERT entry=3 key=book:013 value=value:13
+[  36.094s] INSERT entry=4 key=book:014 value=value:14
+[  36.095s] INSERT entry=0 key=book:015 value=value:15
+[  36.095s] INSERT entry=1 key=book:016 value=value:16
+[  36.096s] INSERT entry=2 key=book:017 value=value:17
+[  36.096s] INSERT entry=3 key=book:018 value=value:18
+[  36.096s] INSERT entry=4 key=book:019 value=value:19
+[  36.097s] INSERT entry=0 key=book:020 value=value:20
+[  36.097s] INSERT entry=1 key=book:021 value=value:21
+[  36.097s] INSERT entry=2 key=book:022 value=value:22
+[  36.098s] INSERT entry=3 key=book:023 value=value:23
+[  36.098s] INSERT entry=4 key=book:024 value=value:24
+[  36.099s] INSERT entry=0 key=book:025 value=value:25
+[  36.099s] INSERT entry=1 key=book:026 value=value:26
+[  36.100s] INSERT entry=2 key=book:027 value=value:27
+[  36.100s] INSERT entry=3 key=book:028 value=value:28
+[  36.101s] INSERT entry=4 key=book:029 value=value:29
+[  36.101s] INSERT entry=0 key=book:030 value=value:30
+[  36.101s] INSERT entry=1 key=book:031 value=value:31
+[  36.102s] INSERT entry=2 key=book:032 value=value:32
+[  36.102s] INSERT entry=3 key=book:033 value=value:33
+[  36.102s] INSERT entry=4 key=book:034 value=value:34
+[  36.102s] INSERT entry=0 key=book:035 value=value:35
+[  36.102s] INSERT entry=1 key=book:036 value=value:36
+[  36.103s] INSERT entry=2 key=book:037 value=value:37
+[  36.103s] INSERT entry=3 key=book:038 value=value:38
+[  36.103s] INSERT entry=4 key=book:039 value=value:39
+[  36.104s] INSERT entry=0 key=book:040 value=value:40
+[  36.104s] INSERT entry=1 key=book:041 value=value:41
+[  36.104s] INSERT entry=2 key=book:042 value=value:42
+[  36.104s] INSERT entry=3 key=book:043 value=value:43
+[  36.105s] INSERT entry=4 key=book:044 value=value:44
+[  36.105s] INSERT entry=0 key=book:045 value=value:45
+[  36.105s] INSERT entry=1 key=book:046 value=value:46
+[  36.105s] INSERT entry=2 key=book:047 value=value:47
+[  36.105s] INSERT entry=3 key=book:048 value=value:48
+[  36.106s] INSERT entry=4 key=book:049 value=value:49
+[  36.106s] INSERT entry=0 key=book:050 value=value:50
+[  36.106s] INSERT entry=1 key=book:051 value=value:51
+[  36.106s] INSERT entry=2 key=book:052 value=value:52
+[  36.106s] INSERT entry=3 key=book:053 value=value:53
+[  36.107s] INSERT entry=4 key=book:054 value=value:54
+[  36.107s] INSERT entry=0 key=book:055 value=value:55
+[  36.107s] INSERT entry=1 key=book:056 value=value:56
+[  36.108s] INSERT entry=2 key=book:057 value=value:57
+[  36.108s] INSERT entry=3 key=book:058 value=value:58
+[  36.108s] INSERT entry=4 key=book:059 value=value:59
+[  36.108s] INSERT entry=0 key=book:060 value=value:60
+[  36.109s] INSERT entry=1 key=book:061 value=value:61
+[  36.109s] INSERT entry=2 key=book:062 value=value:62
+[  36.109s] INSERT entry=3 key=book:063 value=value:63
+[  36.110s] INSERT entry=4 key=book:064 value=value:64
+[  36.110s] INSERT entry=0 key=book:065 value=value:65
+[  36.110s] INSERT entry=1 key=book:066 value=value:66
+[  36.110s] INSERT entry=2 key=book:067 value=value:67
+[  36.111s] INSERT entry=3 key=book:068 value=value:68
+[  36.111s] INSERT entry=4 key=book:069 value=value:69
+[  36.111s] INSERT entry=0 key=book:070 value=value:70
+[  36.112s] INSERT entry=1 key=book:071 value=value:71
+[  36.112s] INSERT entry=2 key=book:072 value=value:72
+[  36.112s] INSERT entry=3 key=book:073 value=value:73
+[  36.112s] INSERT entry=4 key=book:074 value=value:74
+[  36.112s] INSERT entry=0 key=book:075 value=value:75
+[  36.113s] INSERT entry=1 key=book:076 value=value:76
+[  36.113s] INSERT entry=2 key=book:077 value=value:77
+[  36.113s] INSERT entry=3 key=book:078 value=value:78
+[  36.113s] INSERT entry=4 key=book:079 value=value:79
+[  36.113s] INSERT entry=0 key=book:080 value=value:80
+[  36.114s] INSERT entry=1 key=book:081 value=value:81
+[  36.114s] INSERT entry=2 key=book:082 value=value:82
+[  36.114s] INSERT entry=3 key=book:083 value=value:83
+[  36.114s] INSERT entry=4 key=book:084 value=value:84
+[  36.115s] INSERT entry=0 key=book:085 value=value:85
+[  36.115s] INSERT entry=1 key=book:086 value=value:86
+[  36.115s] INSERT entry=2 key=book:087 value=value:87
+[  36.115s] INSERT entry=3 key=book:088 value=value:88
+[  36.115s] INSERT entry=4 key=book:089 value=value:89
+[  36.116s] INSERT entry=0 key=book:090 value=value:90
+[  36.116s] INSERT entry=1 key=book:091 value=value:91
+[  36.116s] INSERT entry=2 key=book:092 value=value:92
+[  36.116s] INSERT entry=3 key=book:093 value=value:93
+[  36.116s] INSERT entry=4 key=book:094 value=value:94
+[  36.116s] INSERT entry=0 key=book:095 value=value:95
+[  36.116s] INSERT entry=1 key=book:096 value=value:96
+[  36.116s] INSERT entry=2 key=book:097 value=value:97
+[  36.117s] INSERT entry=3 key=book:098 value=value:98
+[  36.117s] INSERT entry=4 key=book:099 value=value:99
 METRIC insert_reads=500
 METRIC insert_success=500
-[  36.167s] PASS insert cross-node reads 500/500
-[  36.167s] PASS one key maps to multiple distinct values
-[  36.168s] PASS remove(key,value) preserves the other value
-[  36.168s] PASS deleted key absent: book:000
-[  36.168s] PASS deleted key absent: book:001
-[  36.169s] PASS deleted key absent: book:002
-[  36.169s] PASS deleted key absent: book:003
-[  36.169s] PASS deleted key absent: book:004
-[  36.169s] PASS deleted key absent: book:005
-[  36.169s] PASS deleted key absent: book:006
-[  36.169s] PASS deleted key absent: book:007
-[  36.169s] PASS deleted key absent: book:008
-[  36.170s] PASS deleted key absent: book:009
-[  36.170s] PASS deleted key absent: book:010
-[  36.170s] PASS deleted key absent: book:011
-[  36.170s] PASS deleted key absent: book:012
-[  36.171s] PASS deleted key absent: book:013
-[  36.171s] PASS deleted key absent: book:014
-[  36.171s] PASS deleted key absent: book:015
-[  36.171s] PASS deleted key absent: book:016
-[  36.172s] PASS deleted key absent: book:017
-[  36.172s] PASS deleted key absent: book:018
-[  36.172s] PASS deleted key absent: book:019
-[  36.172s] PASS missing key returns empty set
-[  36.172s] SNAPSHOT after_insert_query_delete
+[  36.128s] PASS insert cross-node reads 500/500
+[  36.128s] PASS one key maps to multiple distinct values
+[  36.129s] PASS remove(key,value) preserves the other value
+[  36.129s] PASS deleted key absent: book:000
+[  36.130s] PASS deleted key absent: book:001
+[  36.130s] PASS deleted key absent: book:002
+[  36.130s] PASS deleted key absent: book:003
+[  36.130s] PASS deleted key absent: book:004
+[  36.130s] PASS deleted key absent: book:005
+[  36.130s] PASS deleted key absent: book:006
+[  36.131s] PASS deleted key absent: book:007
+[  36.131s] PASS deleted key absent: book:008
+[  36.131s] PASS deleted key absent: book:009
+[  36.131s] PASS deleted key absent: book:010
+[  36.131s] PASS deleted key absent: book:011
+[  36.131s] PASS deleted key absent: book:012
+[  36.132s] PASS deleted key absent: book:013
+[  36.132s] PASS deleted key absent: book:014
+[  36.132s] PASS deleted key absent: book:015
+[  36.132s] PASS deleted key absent: book:016
+[  36.132s] PASS deleted key absent: book:017
+[  36.133s] PASS deleted key absent: book:018
+[  36.133s] PASS deleted key absent: book:019
+[  36.133s] PASS missing key returns empty set
+[  36.133s] SNAPSHOT after_insert_query_delete
 NODE 0 10 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
 Predecessor: [ThreadProxy oclocal://bnode4/]
 Successor List:
@@ -444,28 +444,28 @@ Entries:
   key = CD 51 1A A5 , value = [( key = CD 51 1A A5 , value = value:47)]
   key = CF 2F 5A 42 , value = [( key = CF 2F 5A 42 , value = value:65)]
 
-[  36.174s] LEAVE node2 normally via ChordImpl.leave
+[  36.134s] LEAVE node2 normally via ChordImpl.leave
 METRIC normal_leave_reads=320
 METRIC normal_leave_success=320
-[  60.192s] PASS normal_leave cross-node reads 320/320
-[  60.192s] REJOIN node2 using same URL and ID
-[  60.195s] JOIN oclocal://bnode2/ ID=70 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[  60.151s] PASS normal_leave cross-node reads 320/320
+[  60.152s] REJOIN node2 using same URL and ID
+[  60.155s] JOIN oclocal://bnode2/ ID=70 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
 METRIC rejoin_reads=400
 METRIC rejoin_success=400
-[  84.211s] PASS rejoin cross-node reads 400/400
-[  84.212s] PASS node4 is node0 predecessor before fault
-[  84.212s] PASS node4 is node3 successor before fault
-[  84.213s] CRASH node4 using original ThreadEndpoint.crash (no graceful leave)
-[  84.215s] PASS faulted endpoint removed from registry
-METRIC predecessor_clear_ms=29996
-METRIC successor_clear_ms=11971
-[ 114.271s] PASS dead predecessor reference cleared within 30s
-[ 114.271s] PASS dead direct successor reference cleared within 30s
-[ 114.271s] WAIT 3s for background replica/reference propagation before post-fault reads
+[  84.171s] PASS rejoin cross-node reads 400/400
+[  84.171s] PASS node4 is node0 predecessor before fault
+[  84.172s] PASS node4 is node3 successor before fault
+[  84.172s] CRASH node4 using original ThreadEndpoint.crash (no graceful leave)
+[  84.173s] PASS faulted endpoint removed from registry
+METRIC predecessor_clear_ms=12015
+METRIC successor_clear_ms=12015
+[  96.252s] PASS dead predecessor reference cleared within 30s
+[  96.252s] PASS dead direct successor reference cleared within 30s
+[  96.252s] WAIT 3s for background replica/reference propagation before post-fault reads
 METRIC post_fault_reads=320
 METRIC post_fault_success=320
-[ 117.282s] PASS post_fault cross-node reads 320/320
-[ 117.283s] SNAPSHOT after_crash
+[  99.269s] PASS post_fault cross-node reads 320/320
+[  99.269s] SNAPSHOT after_crash
 NODE 0 10 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
 Predecessor: null
 Successor List:
@@ -744,4 +744,4 @@ Entries:
   key = 9B 88 89 F0 , value = [( key = 9B 88 89 F0 , value = value:48)]
 
 METRIC checks_passed=32
-[ 117.284s] RESULT PASS
+[  99.270s] RESULT PASS

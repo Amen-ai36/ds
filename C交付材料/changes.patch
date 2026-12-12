@@ -187,13 +187,13 @@ diff --git a/src/de/uniba/wiai/lspi/chord/com/socket/RequestHandler.java b/src/d
  		switch (methodType) {
  		case MethodConstants.FIND_SUCCESSOR: {
 -			Node chordNode = this.node.findSuccessor((ID) parameters[0]);
-+		LookupTrace trace = null;
-+		if (parameters.length == 4 && parameters[1] instanceof UUID
-+				&& parameters[2] instanceof Integer && parameters[3] instanceof Integer) {
-+			trace = LookupTrace.received((UUID) parameters[1],
-+					(Integer) parameters[2], (Integer) parameters[3]);
-+		}
-+		Node chordNode = this.node.findSuccessor((ID) parameters[0], trace);
++			LookupTrace trace = null;
++			if (parameters.length == 4 && parameters[1] instanceof UUID
++					&& parameters[2] instanceof Integer && parameters[3] instanceof Integer) {
++				trace = LookupTrace.received((UUID) parameters[1],
++						(Integer) parameters[2], (Integer) parameters[3]);
++			}
++			Node chordNode = this.node.findSuccessor((ID) parameters[0], trace);
  			result = new RemoteNodeInfo(chordNode.getNodeURL(), chordNode.getNodeID());
  			break;
  		}
@@ -233,9 +233,14 @@ diff --git a/src/de/uniba/wiai/lspi/chord/com/socket/SocketProxy.java b/src/de/u
 diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/CheckPredecessorTask.java b/src/de/uniba/wiai/lspi/chord/service/impl/CheckPredecessorTask.java
 --- a/src/de/uniba/wiai/lspi/chord/service/impl/CheckPredecessorTask.java
 +++ b/src/de/uniba/wiai/lspi/chord/service/impl/CheckPredecessorTask.java
-@@ -28,9 +28,9 @@
+@@ -27,10 +27,14 @@
+  ***************************************************************************/
  package de.uniba.wiai.lspi.chord.service.impl;
  
++import java.util.concurrent.RejectedExecutionException;
++import java.util.concurrent.ScheduledExecutorService;
++import java.util.concurrent.TimeUnit;
++
  import de.uniba.wiai.lspi.chord.com.CommunicationException;
 +import de.uniba.wiai.lspi.chord.com.LookupTrace;
  import de.uniba.wiai.lspi.chord.com.Node;
@@ -244,7 +249,7 @@ diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/CheckPredecessorTask.java
  
  /**
   * Checks if the predecessor of the local node is still alive.
-@@ -49,7 +49,14 @@
+@@ -49,7 +53,15 @@
  	/**
  	 * Reference on routing table.
  	 */
@@ -252,6 +257,7 @@ diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/CheckPredecessorTask.java
 +	private final References references;
 +
 +	private static final int FAILURE_THRESHOLD = 3;
++	private static final int RETRY_SECONDS = 3;
 +	private static final boolean TRACE = Boolean.getBoolean("openchord.predecessor.trace");
 +
 +	// A scheduled instance probes one node and its executions do not overlap.
@@ -260,9 +266,37 @@ diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/CheckPredecessorTask.java
  
  	/**
  	 * Creates a new instance, but without starting a thread running it.
-@@ -70,53 +77,62 @@
+@@ -69,54 +81,91 @@
+ 		this.references = references;
  	}
  
++	// Schedule only after the previous probe finishes. A slow ping cannot
++	// overlap a retry, and a healthy node keeps the configured fixed delay.
++	void schedule(final ScheduledExecutorService scheduler, int startSeconds,
++			final int intervalSeconds) {
++		if (intervalSeconds <= 0) {
++			throw new IllegalArgumentException("Predecessor interval must be positive");
++		}
++		scheduler.schedule(new Runnable() {
++			public void run() {
++				if (scheduler.isShutdown()) {
++					return;
++				}
++				CheckPredecessorTask.this.run();
++				int delay = consecutiveFailures == 0 ? intervalSeconds
++						: Math.min(intervalSeconds, RETRY_SECONDS);
++				try {
++					scheduler.schedule(this, delay, TimeUnit.SECONDS);
++				} catch (RejectedExecutionException e) {
++					// The node may have left while the ping was in flight.
++					if (!scheduler.isShutdown()) {
++						throw e;
++					}
++				}
++			}
++		}, startSeconds, TimeUnit.SECONDS);
++	}
++
  	public void run() {
 -
  		try {
@@ -317,6 +351,7 @@ diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/CheckPredecessorTask.java
 +				if (generation != this.references.getPredecessorGeneration()) {
 +					action = "discard_stale_probe";
 +					streak = this.consecutiveFailures;
++					this.consecutiveFailures = 0;
 +				} else if (reached) {
 +					streak = this.consecutiveFailures;
 +					this.consecutiveFailures = 0;
@@ -373,7 +408,35 @@ diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/ChordImpl.java b/src/de/u
  import de.uniba.wiai.lspi.chord.com.Node;
  import de.uniba.wiai.lspi.chord.com.Proxy;
  import de.uniba.wiai.lspi.chord.com.RefsAndEntries;
-@@ -747,14 +748,22 @@
+@@ -206,8 +207,11 @@
+ 				+ ".unidentified");
+ 		this.logger.debug("Logger initialized.");
+ 
+-		this.maintenanceTasks = new ScheduledThreadPoolExecutor(3,
++		ScheduledThreadPoolExecutor maintenance = new ScheduledThreadPoolExecutor(3,
+ 				new ChordThreadFactory("MaintenanceTaskExecution"));
++		// A simulated crash calls shutdown(), so cancel pending one-shot probes.
++		maintenance.setExecuteExistingDelayedTasksAfterShutdownPolicy(false);
++		this.maintenanceTasks = maintenance;
+ 		this.asyncExecutor = Executors.newFixedThreadPool(
+ 				ChordImpl.ASYNC_CALL_THREADS, new ChordThreadFactory(
+ 						"AsynchronousExecution"));
+@@ -410,11 +414,9 @@
+ 				ChordImpl.FIX_FINGER_TASK_START,
+ 				ChordImpl.FIX_FINGER_TASK_INTERVAL, TimeUnit.SECONDS);
+ 
+-		// start thread which periodically checks whether predecessor has
+-		// failed
+-		this.maintenanceTasks.scheduleWithFixedDelay(new CheckPredecessorTask(
+-				this.references), ChordImpl.CHECK_PREDECESSOR_TASK_START,
+-				ChordImpl.CHECK_PREDECESSOR_TASK_INTERVAL, TimeUnit.SECONDS);
++		new CheckPredecessorTask(this.references).schedule(this.maintenanceTasks,
++				ChordImpl.CHECK_PREDECESSOR_TASK_START,
++				ChordImpl.CHECK_PREDECESSOR_TASK_INTERVAL);
+ 	}
+ 
+ 	public final void join(URL bootstrapURL) throws ServiceException {
+@@ -747,14 +749,22 @@
  		if (debug) {
  			this.logger.debug("Retrieving entries with id " + id);
  		}
@@ -399,7 +462,7 @@ diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/ChordImpl.java b/src/de/u
  
  			// invoke retrieveEntry method
  			try {
-@@ -763,6 +772,10 @@
+@@ -763,6 +773,10 @@
  
  				retrieved = true;
  			} catch (CommunicationException e1) {
@@ -410,7 +473,7 @@ diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/ChordImpl.java b/src/de/u
  				if (debug) {
  					this.logger
  							.debug(
-@@ -781,6 +794,9 @@
+@@ -781,6 +795,9 @@
  			}
  		}
  
@@ -420,7 +483,7 @@ diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/ChordImpl.java b/src/de/u
  		this.logger.debug("Entries were retrieved!");
  
  		return values;
-@@ -859,6 +875,10 @@
+@@ -859,6 +876,10 @@
  	 * @return Responsible node.
  	 */
  	final Node findSuccessor(ID key) {
@@ -431,7 +494,7 @@ diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/ChordImpl.java b/src/de/u
  
  		if (key == null) {
  			NullPointerException e = new NullPointerException(
-@@ -869,6 +889,10 @@
+@@ -869,6 +890,17 @@
  
  		boolean debug = this.logger.isEnabledFor(DEBUG);
  
@@ -439,10 +502,17 @@ diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/ChordImpl.java b/src/de/u
 +			trace.log("visit", "current=" + LookupTrace.node(this.localNode)
 +					+ " target=" + LookupTrace.hash(key));
 +		}
++		if (key.equals(this.getID())) {
++			if (trace != null) {
++				trace.log("resolve", "owner=" + LookupTrace.node(this.localNode)
++						+ " reason=TARGET_EQUALS_CURRENT");
++			}
++			return this.localNode;
++		}
  		// check if the local node is the only node in the network
  		Node successor = this.references.getSuccessor();
  		if (successor == null) {
-@@ -879,6 +903,10 @@
+@@ -879,6 +911,10 @@
  								+ "my own "
  								+ "successor; return reference on me: "
  								+ this.getID());
@@ -453,7 +523,7 @@ diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/ChordImpl.java b/src/de/u
  			}
  			return this.localNode;
  		}
-@@ -900,6 +928,10 @@
+@@ -900,6 +936,10 @@
  							+ successor.getNodeID() + " of type "
  							+ successor.getClass());
  				}
@@ -464,7 +534,7 @@ diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/ChordImpl.java b/src/de/u
  				return successor;
  			} catch (Exception e) {
  				// not successful, delete node from successor list and finger
-@@ -908,7 +940,7 @@
+@@ -908,7 +948,7 @@
  						.warn("Successor did not respond! Removing it from all "
  								+ "lists and retrying...");
  				this.references.removeReference(successor);
@@ -473,7 +543,7 @@ diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/ChordImpl.java b/src/de/u
  			}
  		}
  
-@@ -917,7 +949,7 @@
+@@ -917,7 +957,7 @@
  		else {
  
  			Node closestPrecedingNode = this.references
@@ -482,7 +552,7 @@ diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/ChordImpl.java b/src/de/u
  
  			try {
  				if (debug) {
-@@ -926,8 +958,13 @@
+@@ -926,8 +966,13 @@
  									+ closestPrecedingNode.getNodeID()
  									+ " concerning key " + key + " to look up");
  				}
@@ -497,7 +567,7 @@ diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/ChordImpl.java b/src/de/u
  				this.logger
  						.error("Communication failure while requesting successor "
  								+ "for key "
-@@ -937,7 +974,7 @@
+@@ -937,7 +982,7 @@
  								+ " - looking up successor for failed node "
  								+ closestPrecedingNode.toString());
  				this.references.removeReference(closestPrecedingNode);
@@ -529,22 +599,79 @@ diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/NodeImpl.java b/src/de/un
  	/**
  	 * {@inheritDoc}
  	 */
-@@ -237,11 +243,10 @@
+@@ -225,6 +231,17 @@
+ 		return;
+ 	}
  
- 		// Possible, but rare situation: a new node has joined which now is
- 		// responsible for the id!
++	// A join can move a key to our predecessor after findSuccessor returns.
++	// The ownership interval is (predecessor, self], but isInInterval is open.
++	private Node forwardingPredecessor(ID key) {
++		Node predecessor = this.references.getPredecessor();
++		if (predecessor == null || key.equals(this.nodeID)
++				|| key.isInInterval(predecessor.getNodeID(), this.nodeID)) {
++			return null;
++		}
++		return predecessor;
++	}
++
+ 	/**
+ 	 * {@inheritDoc}
+ 	 */
+@@ -235,13 +252,9 @@
+ 					+ " at node " + this.nodeID);
+ 		}
+ 
+-		// Possible, but rare situation: a new node has joined which now is
+-		// responsible for the id!
 -		if ((this.references.getPredecessor() == null)
 -				|| !toInsert.getId().isInInterval(
 -						this.references.getPredecessor().getNodeID(),
 -						this.nodeID)) {
 -			this.references.getPredecessor().insertEntry(toInsert); 
-+		Node predecessor = this.references.getPredecessor();
-+		if (predecessor != null
-+				&& !toInsert.getId().isInInterval(predecessor.getNodeID(), this.nodeID)) {
++		Node predecessor = forwardingPredecessor(toInsert.getId());
++		if (predecessor != null) {
 +			predecessor.insertEntry(toInsert);
  			return;
  		}
  
+@@ -288,13 +301,9 @@
+ 					+ " at node " + this.nodeID);
+ 		}
+ 
+-		// Possible, but rare situation: a new node has joined which now is
+-		// responsible for the id!
+-		if (this.references.getPredecessor() != null
+-				&& !entryToRemove.getId().isInInterval(
+-						this.references.getPredecessor().getNodeID(),
+-						this.nodeID)) {
+-			this.references.getPredecessor().removeEntry(entryToRemove);
++		Node predecessor = forwardingPredecessor(entryToRemove.getId());
++		if (predecessor != null) {
++			predecessor.removeEntry(entryToRemove);
+ 			return;
+ 		}
+ 
+@@ -371,17 +380,9 @@
+ 	public final Set<Entry> retrieveEntries(ID id)
+ 			throws CommunicationException {
+ 
+-		// Possible, but rare situation: a new node has joined which now is
+-		// responsible for the id!
+-		if (this.references.getPredecessor() != null
+-				&& !id.isInInterval(this.references.getPredecessor()
+-						.getNodeID(), this.nodeID)) {
+-			this.logger.fatal("The rare situation has occured at time "
+-					+ System.currentTimeMillis() + ", id to look up=" + id
+-					+ ", id of local node=" + this.nodeID
+-					+ ", id of predecessor="
+-					+ this.references.getPredecessor().getNodeID());
+-			return this.references.getPredecessor().retrieveEntries(id);
++		Node predecessor = forwardingPredecessor(id);
++		if (predecessor != null) {
++			return predecessor.retrieveEntries(id);
+ 		}
+ 
+ 		// return entries from local repository
 diff --git a/src/de/uniba/wiai/lspi/chord/service/impl/References.java b/src/de/uniba/wiai/lspi/chord/service/impl/References.java
 --- a/src/de/uniba/wiai/lspi/chord/service/impl/References.java
 +++ b/src/de/uniba/wiai/lspi/chord/service/impl/References.java

@@ -1,17 +1,17 @@
 [  0.000s] RUN case=network variant=c
 [main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - Configuring log4j with 'log4j.properties'.
 [main] INFO de.uniba.wiai.lspi.util.logging.Log4jLogger - log4j configured with 'log4j.properties'.
-[  0.134s] READY ocsocket://127.0.0.1:62682/ id=A000000000000000000000000000000000000000
-[  0.211s] DONE stabilize
-[  0.292s] DONE stabilize
-[  0.371s] DONE stabilize
-[  0.448s] DONE stabilize
-[  0.792s] DONE stabilize
-[  0.887s] DONE stabilize
-[  0.992s] DONE stabilize
-[  1.097s] DONE stabilize
-[  1.199s] PASS network ring successor
-[  1.200s] DONE successor 3
-[C-LOOKUP] query=8067438b-93a1-48e4-bded-238146dba256 attempt=1 hop=1 event=visit current=ocsocket://127.0.0.1:62682/@A000000000000000000000000000000000000000 target=A5FD504C20F750E216241DE8A9CB2F66DE8056CE
-[C-LOOKUP] query=8067438b-93a1-48e4-bded-238146dba256 attempt=1 hop=1 event=resolve owner=ocsocket://127.0.0.1:62683/@E000000000000000000000000000000000000000 reason=TARGET_IN_(CURRENT,SUCCESSOR]
-[  1.852s] STOP fixture JVM
+[  0.125s] READY ocsocket://127.0.0.1:63676/ id=A000000000000000000000000000000000000000
+[  0.205s] DONE stabilize
+[  0.285s] DONE stabilize
+[  0.361s] DONE stabilize
+[  0.439s] DONE stabilize
+[  0.777s] DONE stabilize
+[  0.872s] DONE stabilize
+[  0.977s] DONE stabilize
+[  1.081s] DONE stabilize
+[  1.186s] PASS network ring successor
+[  1.187s] DONE successor 3
+[C-LOOKUP] query=3433fc5d-780f-4044-a611-d4ed67104294 attempt=1 hop=1 event=visit current=ocsocket://127.0.0.1:63676/@A000000000000000000000000000000000000000 target=A5FD504C20F750E216241DE8A9CB2F66DE8056CE
+[C-LOOKUP] query=3433fc5d-780f-4044-a611-d4ed67104294 attempt=1 hop=1 event=resolve owner=ocsocket://127.0.0.1:63677/@E000000000000000000000000000000000000000 reason=TARGET_IN_(CURRENT,SUCCESSOR]
+[  1.817s] STOP fixture JVM

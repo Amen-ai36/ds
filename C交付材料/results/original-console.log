@@ -1,14 +1,3 @@
-B replay: real OpenChord console Main.main(args); command list follows.
-COMMAND create -names n0
-COMMAND create -names n1_n2_n3_n4 -bootstraps n0
-COMMAND wait -millis 36000
-COMMAND show
-COMMAND insert -node n0 -key book:7 -value distributed
-COMMAND retrieve -node n3 -key book:7
-COMMAND remove -node n2 -key book:7 -value distributed
-COMMAND retrieve -node n1 -key book:7
-COMMAND shutdown -all
-COMMAND exit
 This program is free software; you can redistribute 
 it and/or modify it under the terms of the GNU General 
 Public License as published by the Free Software 
@@ -28,28 +17,29 @@ University of Bamberg
 Type 'help' for a list of available commands
 Console ready. 
 oc > Creating new chord network.
-Starting node with name 'n1' with bootstrap node 'n0'
+oc > Starting node with name 'n1' with bootstrap node 'n0'
 Starting node with name 'n2' with bootstrap node 'n0'
 Starting node with name 'n3' with bootstrap node 'n0'
 Starting node with name 'n4' with bootstrap node 'n0'
-Node list in the order as nodes are located on chord ring: 
+oc > oc > Node list in the order as nodes are located on chord ring: 
 Node n1 with id 65 52 9C 8C 
 Node n2 with id 9B 1A 3A B3 
 Node n3 with id 9C 47 20 AB 
 Node n4 with id D0 71 54 EC 
 Node n0 with id E3 D5 79 4D 
-Value 'distributed' with key 'book:7' inserted successfully from node 'n0'.
-Values associated with key 'book:7': 
+oc > Value 'distributed' with key 'book:7' inserted successfully from node 'n0'.
+oc > Values associated with key 'book:7': 
 distributed 
-Values retrieved from node 'n3'
-Value 'distributed' with key 'book:7' removed successfully from node 'n2'.
-Values associated with key 'book:7': 
-
 Values retrieved from node 'n1'
-Node with name oclocal://n1/ left.
+oc > Value 'distributed' with key 'book:7' removed successfully from node 'n2'.
+oc > Values associated with key 'book:7': 
+
+Values retrieved from node 'n3'
+oc > Node with name oclocal://n3/ left.
 Node with name oclocal://n2/ left.
-Node with name oclocal://n4/ left.
 Node with name oclocal://n0/ left.
-Node with name oclocal://n3/ left.
-Bye, bye!
-oc > 
+Node with name oclocal://n1/ left.
+Node with name oclocal://n4/ left.
+oc > Exiting oc...
+Do you really want to shutdown? Bye, bye!
+Shutting down.

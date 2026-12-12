@@ -178,8 +178,58 @@ public final class CExperiment {
         for (int i = 0; i < nodes.length; i++) {
             Node successor = references(nodes[i]).getSuccessor();
             int next = (i + 1) % nodes.length;
-            check(successor != null && successor.getNodeID().equals(id(IDS[next])),
+            check(successor != null && successor.getNodeID().equals(nodes[next].getID()),
                     "ring successor " + nodes[i].getURL() + " -> " + nodes[next].getURL());
+        }
+    }
+
+    // Set a node's ID to the real hash of a key so the inclusive endpoint is exercised.
+    private static void exactOwner(boolean original) throws Exception {
+        Key key = new Key("exact-owner");
+        ID ownerId = HashFunction.getHashFunction().getHashKey(key);
+        ChordImpl[] nodes = new ChordImpl[2];
+        try {
+            nodes[0] = start(local("boundary-a"), id(0x20), null);
+            nodes[1] = start(local("boundary-owner"), ownerId, nodes[0]);
+            stabilize(nodes, 2);
+            checkRing(nodes);
+            check(nodes[0].findSuccessor(ownerId).getNodeID().equals(ownerId),
+                    "routing selects the node whose ID equals the key hash");
+            try {
+                nodes[0].insert(key, VALUE);
+            } catch (StackOverflowError failure) {
+                // Only the unmodified release loops at this specific boundary.
+                if (!original) {
+                    throw failure;
+                }
+                int frames = 0;
+                for (StackTraceElement frame : failure.getStackTrace()) {
+                    if (frame.getClassName().equals(NodeImpl.class.getName())
+                            && frame.getMethodName().equals("insertEntry")) {
+                        if (++frames <= 2) {
+                            log(failure + " at " + frame);
+                        }
+                    }
+                }
+                if (frames < 2) {
+                    throw failure;
+                }
+                log("RESULT case=exact_owner status=STACK_OVERFLOW");
+                return;
+            }
+            check(nodes[0].retrieve(key).equals(Collections.singleton(VALUE)),
+                    "remote read at inclusive upper bound");
+            check(nodes[1].retrieve(key).equals(Collections.singleton(VALUE)),
+                    "owner reads its own ID");
+            nodes[0].remove(key, VALUE);
+            check(nodes[1].retrieve(key).isEmpty(), "delete at inclusive upper bound");
+            log("RESULT case=exact_owner status=PASS");
+        } finally {
+            for (int i = 1; i >= 0; i--) {
+                if (nodes[i] != null) {
+                    nodes[i].leave();
+                }
+            }
         }
     }
 
@@ -364,6 +414,9 @@ public final class CExperiment {
                 break;
             case "transient":
                 transientLoss(threshold);
+                break;
+            case "boundary":
+                exactOwner(args[1].equals("original"));
                 break;
             case "crash":
                 scheduledCrash(threshold);

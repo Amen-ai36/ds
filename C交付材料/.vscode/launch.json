@@ -2,6 +2,17 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "OpenChord C 四节点查询演示",
+      "type": "java",
+      "request": "launch",
+      "mainClass": "de.uniba.wiai.lspi.chord.service.impl.CExperiment",
+      "projectName": "OpenChord-Lab3-C",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "vmArgs": "-Dopenchord.lookup.trace=true --add-opens=java.base/java.util.concurrent=ALL-UNNAMED",
+      "args": ["route", "c"]
+    },
+    {
       "name": "OpenChord C 查询追踪",
       "type": "java",
       "request": "launch",
